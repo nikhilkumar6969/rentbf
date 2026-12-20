@@ -41,10 +41,24 @@ export function createApp(deps: CreateAppDeps) {
         ? {
             directives: {
               defaultSrc: ["'self'"],
-              scriptSrc: ["'self'"],
-              styleSrc: ["'self'", "'unsafe-inline'"],
-              imgSrc: ["'self'", 'data:', 'https://images.pexels.com'],
-              connectSrc: ["'self'"],
+              scriptSrc: ["'self'", 'https://www.googletagmanager.com'],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+              fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+              imgSrc: [
+                "'self'",
+                'data:',
+                'https://images.pexels.com',
+                'https://*.google-analytics.com',
+                'https://*.googletagmanager.com',
+              ],
+              connectSrc: [
+                "'self'",
+                'https://*.google-analytics.com',
+                'https://*.analytics.google.com',
+                'https://*.googleapis.com',
+                'https://*.firebaseio.com',
+                'https://*.firebaseapp.com',
+              ],
               objectSrc: ["'none'"],
               frameAncestors: ["'none'"],
             },
@@ -53,26 +67,33 @@ export function createApp(deps: CreateAppDeps) {
     })
   );
 
-  app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin) {
-          callback(null, true);
-          return;
-        }
-        if (config.allowedOrigins.includes(origin)) {
-          callback(null, true);
-          return;
-        }
-        if (!config.isProduction && /^http:\/\/localhost:\d+$/.test(origin)) {
-          callback(null, true);
-          return;
-        }
-        callback(new Error('Origin not allowed by CORS.'));
-      },
-      credentials: true,
-    })
-  );
+  const corsOptions: cors.CorsOptions = {
+    origin: (origin, callback) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      if (config.allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      if (!config.isProduction && /^http:\/\/localhost:\d+$/.test(origin)) {
+        callback(null, true);
+        return;
+      }
+      const err = new Error('Origin not allowed by CORS.') as Error & { statusCode?: number };
+      err.statusCode = 403;
+      callback(err);
+    },
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
+    optionsSuccessStatus: 204,
+  };
+
+  // Handle CORS and preflight OPTIONS before rate limiting and auth checks
+  app.use(cors(corsOptions));
+  app.options('/{*splat}', cors(corsOptions));
 
   app.use(cookieParser());
   app.use('/api', apiLimiter);
@@ -86,7 +107,7 @@ export function createApp(deps: CreateAppDeps) {
   app.use('/api/health', createHealthRouter(deps.store, config, googleOAuth));
   app.use('/api/auth', createAuthRouter(deps.store, config, googleOAuth, authLimiter));
   app.use('/api/companions', createCompanionsRouter(deps.store, bookingLimiter));
-  app.use('/api/bookings', createBookingsRouter(deps.store, bookingLimiter));
+  app.use('/api/bookings', createBookingsRouter(deps.store, bookingLimiter, config));
   app.use('/api/notifications', createNotificationsRouter(deps.store));
   app.use('/api/chat', createChatRouter(deps.store, bookingLimiter));
   app.use('/api/safety', createSafetyRouter(deps.store, bookingLimiter));
@@ -100,7 +121,7 @@ export function createApp(deps: CreateAppDeps) {
   const distDir = path.resolve(process.cwd(), 'dist');
   if (config.serveStatic && fs.existsSync(path.join(distDir, 'index.html'))) {
     app.use(express.static(distDir, { maxAge: '1d' }));
-    app.get('*', (_req, res) => {
+    app.get('/{*splat}', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
@@ -109,8 +130,12 @@ export function createApp(deps: CreateAppDeps) {
     });
   }
 
-  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: Error & { statusCode?: number }, _req: Request, res: Response, _next: NextFunction) => {
     void _next;
+    if (err.statusCode === 403 && err.message === 'Origin not allowed by CORS.') {
+      res.status(403).json({ error: err.message });
+      return;
+    }
     console.error('[DUOZA API Error]', err);
     res.status(500).json({ error: 'Internal server error.' });
   });

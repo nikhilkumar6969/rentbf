@@ -24,7 +24,22 @@ export interface AppConfig {
   googleRedirectUri: string;
 }
 
-function parseStorageMode(raw: string | undefined): StorageMode {
+const DEV_SESSION_SECRET = 'duoza-dev-session-secret-replace-in-production-32bytes';
+
+function parseStorageMode(raw: string | undefined, isProduction: boolean): StorageMode {
+  if (isProduction) {
+    if (process.env.SANDBOX_MODE === 'true' || raw === 'memory') {
+      throw new Error(
+        'Memory/sandbox storage mode is disabled in production. Set STORAGE_MODE="prisma" and configure DATABASE_URL.'
+      );
+    }
+    if (raw === 'auto') {
+      throw new Error(
+        'STORAGE_MODE="auto" is not allowed in production to prevent silent memory fallback. Set STORAGE_MODE="prisma".'
+      );
+    }
+    return 'prisma';
+  }
   if (process.env.SANDBOX_MODE === 'true') return 'memory';
   if (raw === 'prisma' || raw === 'memory' || raw === 'auto') return raw;
   return 'auto';
@@ -33,11 +48,12 @@ function parseStorageMode(raw: string | undefined): StorageMode {
 export function loadConfig(): AppConfig {
   const nodeEnv = process.env.NODE_ENV ?? 'development';
   const isProduction = nodeEnv === 'production';
-  const sessionSecret =
-    process.env.SESSION_SECRET ?? 'duoza-dev-session-secret-replace-in-production-32bytes';
+  const sessionSecret = process.env.SESSION_SECRET ?? DEV_SESSION_SECRET;
 
-  if (isProduction && sessionSecret.length < 32) {
-    throw new Error('SESSION_SECRET must be at least 32 characters in production.');
+  if (isProduction && (sessionSecret.length < 32 || sessionSecret === DEV_SESSION_SECRET)) {
+    throw new Error(
+      'SESSION_SECRET must be a unique random string of at least 32 characters in production.'
+    );
   }
 
   const rawClientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
@@ -60,7 +76,7 @@ export function loadConfig(): AppConfig {
     sessionSecret,
     cookieDomain: process.env.COOKIE_DOMAIN || undefined,
     cookieSecure: process.env.COOKIE_SECURE === 'true' || isProduction,
-    storageMode: parseStorageMode(process.env.STORAGE_MODE),
+    storageMode: parseStorageMode(process.env.STORAGE_MODE, isProduction),
     databaseUrl: process.env.DATABASE_URL ?? '',
     rpName: process.env.RP_NAME ?? 'DUOZA',
     rpId: process.env.RP_ID ?? 'localhost',

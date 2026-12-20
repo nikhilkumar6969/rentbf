@@ -1,6 +1,7 @@
 import { generate } from 'otplib';
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { onRequest as apiProxyOnRequest } from '../functions/api/[[path]]';
 import { createApp } from '../server/app';
 import { loadConfig } from '../server/config';
 import type { GoogleOAuthProvider } from '../server/services/googleOAuth';
@@ -410,5 +411,204 @@ describe('DUOZA Chhattisgarh API, Safety, Payments & Auth Regression Tests', () 
       password: 'bad',
     });
     expect(limited.status).toBe(429);
+  });
+
+  it('handles CORS OPTIONS preflights, rejects disallowed origins with 403, and boots serveStatic on Express 5', async () => {
+    const store = new MemoryStore();
+    const prodConfig = {
+      ...loadConfig(),
+      nodeEnv: 'production',
+      isProduction: true,
+      serveStatic: true,
+      storageMode: 'memory' as const,
+      cookieSecure: true,
+      clientOrigin: 'https://duoza.pages.dev',
+      allowedOrigins: ['https://duoza.pages.dev'],
+      rpId: 'duoza.pages.dev',
+      rpOrigin: 'https://duoza.pages.dev',
+    };
+    const app = createApp({
+      store,
+      config: prodConfig,
+      rateLimitOptions: { apiMax: 500, authMax: 100, bookingMax: 100 },
+    });
+
+    for (const [path, method] of [
+      ['/api/auth/login', 'POST'],
+      ['/api/bookings/00000000-0000-0000-0000-000000000001/cancel', 'PATCH'],
+      ['/api/auth/account', 'DELETE'],
+    ] as const) {
+      const preflight = await request(app)
+        .options(path)
+        .set('Origin', 'https://duoza.pages.dev')
+        .set('Access-Control-Request-Method', method)
+        .set('Access-Control-Request-Headers', 'Content-Type');
+      expect(preflight.status).toBe(204);
+      expect(preflight.headers['access-control-allow-origin']).toBe('https://duoza.pages.dev');
+      expect(preflight.headers['access-control-allow-credentials']).toBe('true');
+      expect(preflight.headers['access-control-allow-methods']).toContain(method);
+    }
+
+    const disallowed = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://evil.example.com');
+    expect(disallowed.status).toBe(403);
+    expect(disallowed.headers['access-control-allow-origin']).toBeUndefined();
+
+    // Express 5 wildcard SPA fallback must not swallow /api/* 404s
+    const missingApi = await request(app).get('/api/does-not-exist');
+    expect(missingApi.status).toBe(404);
+    expect(missingApi.body.error).toBe('API route not found.');
+
+    const spaRoute = await request(app).get('/explore');
+    expect(spaRoute.status).toBe(200);
+    expect(spaRoute.headers['content-type']).toContain('text/html');
+
+    // Production must reject online sandbox UPI/card payments while allowing pay_at_meetup
+    const comp = await store.createCompanion({
+      name: 'Prod Test Companion',
+      age: 26,
+      city: 'Raipur',
+      bio: 'Production guard test companion.',
+      photo_url: '/avatar-placeholder.svg',
+      interests: ['Coffee outings'],
+      hourly_rate: 500,
+      languages: ['Hindi'],
+    });
+    const prodAgent = request.agent(app);
+    const regRes = await prodAgent.post('/api/auth/register').send({
+      name: 'Prod Customer',
+      email: 'prod.customer@example.com',
+      password: 'StrongPassword123!',
+      ...VALID_CONSENT,
+    });
+    expect(regRes.status).toBe(201);
+    const prodSetCookie = regRes.headers['set-cookie'] as unknown as string[];
+    expect(prodSetCookie?.[0]).toContain('HttpOnly');
+    expect(prodSetCookie?.[0]).toContain('Secure');
+    expect(prodSetCookie?.[0]).toContain('SameSite=Lax');
+    const prodCookieHeader = prodSetCookie[0].split(';')[0];
+
+    const blockedOnline = await request(app)
+      .post('/api/bookings')
+      .set('Cookie', prodCookieHeader)
+      .send({
+        companionId: comp.id,
+        customerName: 'Prod Customer',
+        customerEmail: 'prod.customer@example.com',
+        date: '2026-12-28',
+        startTime: '17:00',
+        hours: 2,
+        activity: 'Café & coffee meetup',
+        note: null,
+        paymentMethod: 'upi',
+        upiId: 'test@okaxis',
+        platonicAgreed: true,
+      });
+    expect(blockedOnline.status).toBe(503);
+
+    const meetupAllowed = await request(app)
+      .post('/api/bookings')
+      .set('Cookie', prodCookieHeader)
+      .send({
+        companionId: comp.id,
+        customerName: 'Prod Customer',
+        customerEmail: 'prod.customer@example.com',
+        date: '2026-12-28',
+        startTime: '17:00',
+        hours: 2,
+        activity: 'Café & coffee meetup',
+        note: null,
+        paymentMethod: 'pay_at_meetup',
+        platonicAgreed: true,
+      });
+    expect(meetupAllowed.status).toBe(201);
+    expect(meetupAllowed.body.data.payment_status).toBe('pending_meetup');
+  });
+
+  it('enforces strict STORAGE_MODE and unique SESSION_SECRET in production loadConfig()', () => {
+    const prevEnv = {
+      NODE_ENV: process.env.NODE_ENV,
+      SESSION_SECRET: process.env.SESSION_SECRET,
+      STORAGE_MODE: process.env.STORAGE_MODE,
+      SANDBOX_MODE: process.env.SANDBOX_MODE,
+    };
+    try {
+      process.env.NODE_ENV = 'production';
+      delete process.env.SESSION_SECRET;
+      delete process.env.STORAGE_MODE;
+      delete process.env.SANDBOX_MODE;
+      expect(() => loadConfig()).toThrow(/SESSION_SECRET/);
+
+      process.env.SESSION_SECRET = 'duoza-dev-session-secret-replace-in-production-32bytes';
+      expect(() => loadConfig()).toThrow(/SESSION_SECRET/);
+
+      process.env.SESSION_SECRET = 'a'.repeat(40);
+      process.env.STORAGE_MODE = 'auto';
+      expect(() => loadConfig()).toThrow(/STORAGE_MODE/);
+
+      process.env.STORAGE_MODE = 'memory';
+      expect(() => loadConfig()).toThrow(/disabled in production/);
+
+      delete process.env.STORAGE_MODE;
+      expect(loadConfig().storageMode).toBe('prisma');
+    } finally {
+      for (const [key, val] of Object.entries(prevEnv)) {
+        if (val === undefined) delete process.env[key];
+        else process.env[key] = val;
+      }
+    }
+  });
+
+  it('proxies all HTTP methods and cookies in Cloudflare Pages Function /api/[[path]]', async () => {
+    const missingEnvRes = await apiProxyOnRequest({
+      request: new Request('https://duoza.pages.dev/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'a@b.com', password: 'secret' }),
+      }),
+      env: {},
+    });
+    expect(missingEnvRes.status).toBe(503);
+    expect(await missingEnvRes.json()).toMatchObject({
+      error: expect.stringContaining('API_ORIGIN'),
+    });
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      const headers = new Headers({ 'Content-Type': 'application/json' });
+      headers.append('Set-Cookie', 'duoza_sid=abc; Path=/; HttpOnly; SameSite=Lax');
+      headers.append('Set-Cookie', 'duoza_challenge=xyz; Path=/; HttpOnly; SameSite=Lax');
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+    });
+
+    try {
+      for (const method of ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS']) {
+        const res = await apiProxyOnRequest({
+          request: new Request('https://duoza.pages.dev/api/auth/login?from=ui', {
+            method,
+            headers: {
+              'Content-Type': 'application/json',
+              Cookie: 'duoza_sid=old',
+            },
+            body: method === 'GET' ? undefined : JSON.stringify({ test: true }),
+          }),
+          env: { API_ORIGIN: 'https://api.example.com/' },
+        });
+        expect(res.status).toBe(200);
+        const setCookies = (
+          res.headers as Headers & { getSetCookie?: () => string[] }
+        ).getSetCookie?.();
+        expect(setCookies).toHaveLength(2);
+      }
+
+      expect(fetchSpy).toHaveBeenCalledTimes(5);
+      const [calledUrl, calledInit] = fetchSpy.mock.calls[1] as [string, RequestInit];
+      expect(calledUrl).toBe('https://api.example.com/api/auth/login?from=ui');
+      expect(calledInit.method).toBe('POST');
+      expect(calledInit.redirect).toBe('manual');
+      expect(new Headers(calledInit.headers).get('cookie')).toBe('duoza_sid=old');
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });

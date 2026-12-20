@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
+import type { AppConfig } from '../config';
 import { requireAuth } from '../middleware/auth';
 import type { AppStore } from '../services/store';
 
@@ -50,7 +51,11 @@ function toMinutes(hhmm: string): number {
   return h * 60 + m;
 }
 
-export function createBookingsRouter(store: AppStore, bookingLimiter: RequestHandler) {
+export function createBookingsRouter(
+  store: AppStore,
+  bookingLimiter: RequestHandler,
+  config?: Pick<AppConfig, 'isProduction'>
+) {
   const router = Router();
 
   router.use(requireAuth);
@@ -132,6 +137,15 @@ export function createBookingsRouter(store: AppStore, bookingLimiter: RequestHan
       if (conflict) {
         res.status(409).json({
           error: `${companion.name} already has a booking on ${input.date} overlapping ${conflict.start_time} (${conflict.hours} hrs). Please choose another time or date.`,
+        });
+        return;
+      }
+
+      // Never pretend sandbox UPI/card payments are real payments in production
+      if (config?.isProduction && input.paymentMethod !== 'pay_at_meetup') {
+        res.status(503).json({
+          error:
+            'Online UPI/card payments are not enabled yet in production. Please select Pay at Meetup.',
         });
         return;
       }

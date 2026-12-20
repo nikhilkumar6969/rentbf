@@ -27,13 +27,21 @@ import type {
   VerificationStatus,
 } from '@/types';
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+
+export function apiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${normalizedPath}`;
+}
+
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   if (init?.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...init,
     headers,
     credentials: 'include',
@@ -53,7 +61,9 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
     const message =
       typeof payload.error === 'string'
         ? payload.error
-        : `Request failed with status ${res.status}`;
+        : res.status === 405
+          ? `Request failed with status 405 (Method Not Allowed) for ${path}. Verify Cloudflare Pages API proxy (API_ORIGIN) or VITE_API_BASE_URL configuration.`
+          : `Request failed with status ${res.status}`;
     throw new Error(message);
   }
 
@@ -77,7 +87,7 @@ export async function uploadImageFile(file: File): Promise<string> {
     method: 'POST',
     body: JSON.stringify({ dataUrl }),
   });
-  return res.url;
+  return apiUrl(res.url);
 }
 
 // --- Marketplace ---

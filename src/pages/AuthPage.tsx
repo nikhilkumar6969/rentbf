@@ -13,6 +13,7 @@ import {
   User,
 } from 'lucide-react';
 import {
+  apiUrl,
   confirmPasswordReset,
   loginWithPasskey,
   loginWithPassword,
@@ -683,7 +684,7 @@ export function AuthPage({
 
               {portal === 'user' && googleOAuthConfigured && (
                 <a
-                  href="/api/auth/google"
+                  href={apiUrl('/api/auth/google')}
                   className="flex w-full items-center justify-center gap-2 rounded-full border border-stoneLine bg-white py-2.5 text-sm font-semibold text-ink-soft hover:border-slate-300 hover:bg-canvas"
                 >
                   <span className="font-bold text-sky-600">G</span>
