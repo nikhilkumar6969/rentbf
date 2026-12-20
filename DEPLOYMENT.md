@@ -68,25 +68,46 @@ GOOGLE_REDIRECT_URI="https://<your-pages-domain>/api/auth/google/callback"
 
 ---
 
-## 3. Cloudflare Pages Setup
-1. Connect the GitHub repository to Cloudflare Pages.
-2. Build settings:
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Functions directory:** `functions` (auto-detected)
-3. Environment variables (Production & Preview):
-   ```env
-   API_ORIGIN="https://<your-express-backend>"
-   VITE_API_BASE_URL=""
-   # Optional Firebase Analytics (client-side web SDK)
-   VITE_FIREBASE_API_KEY=""
-   VITE_FIREBASE_AUTH_DOMAIN=""
-   VITE_FIREBASE_PROJECT_ID=""
-   VITE_FIREBASE_STORAGE_BUCKET=""
-   VITE_FIREBASE_MESSAGING_SENDER_ID=""
-   VITE_FIREBASE_APP_ID=""
-   VITE_FIREBASE_MEASUREMENT_ID=""
-   ```
+## 3. Cloudflare Deployment (Workers Builds or Classic Pages)
+
+This repo supports **both** Cloudflare deployment modes so `/api/*` and `/uploads/*` never hit static assets and return `405 Method Not Allowed`:
+
+### Option A — Cloudflare Workers (Static Assets, default for new GitHub connections)
+Uses [wrangler.jsonc](file:///c:/project/rentbf/wrangler.jsonc) and [worker/index.ts](file:///c:/project/rentbf/worker/index.ts) (`run_worker_first: ["/api/*", "/uploads/*"]`):
+1. Build command: `npm run build`
+2. Deploy command: `npx wrangler deploy` (or auto-deploy via Workers Builds)
+3. **Worker → Settings → Variables and Secrets:**
+   - `API_ORIGIN="https://<your-express-backend>"` (must be your Express host, **not** your Cloudflare domain)
+   - Leave `VITE_API_BASE_URL` blank.
+
+### Option B — Classic Cloudflare Pages
+Uses `functions/api/[[path]].ts`, `functions/uploads/[[path]].ts`, and `public/_routes.json`:
+1. Build command: `npm run build`
+2. Build output directory: `dist`
+3. Functions directory: `functions` (auto-detected)
+4. **Pages → Settings → Environment variables (Production & Preview):**
+   - `API_ORIGIN="https://<your-express-backend>"`
+   - `VITE_API_BASE_URL=""`
+
+### Optional Frontend Build Variables (both modes)
+```env
+VITE_FIREBASE_API_KEY=""
+VITE_FIREBASE_AUTH_DOMAIN=""
+VITE_FIREBASE_PROJECT_ID=""
+VITE_FIREBASE_STORAGE_BUCKET=""
+VITE_FIREBASE_MESSAGING_SENDER_ID=""
+VITE_FIREBASE_APP_ID=""
+VITE_FIREBASE_MEASUREMENT_ID=""
+```
+
+### Quick Diagnostic Table for `POST /api/auth/login`
+| Status returned | What it means |
+| --- | --- |
+| **`405`** | Cloudflare served static `dist/` directly — proxy (`worker/index.ts` or `functions/`) did **not** run. Redeploy with `wrangler.jsonc` / `functions/`. |
+| **`503`** | Proxy **is** running, but `API_ORIGIN` is missing. Set `API_ORIGIN` and redeploy. |
+| **`500` (loop blocked)** | `API_ORIGIN` points to the same Cloudflare domain instead of your Express backend URL. |
+| **`502`** | Express backend at `API_ORIGIN` is unreachable or down. |
+| **`401` JSON** | **Connected!** Proxy reached Express and verified credentials properly. |
 
 ---
 

@@ -7,10 +7,24 @@ interface PagesFunctionContext {
   env: Env;
 }
 
-function buildTargetUrl(requestUrl: string, apiOrigin: string): string {
-  const incoming = new URL(requestUrl);
+function buildTargetUrl(incoming: URL, apiOrigin: string): { targetUrl?: string; error?: string } {
+  let originUrl: URL;
+  try {
+    originUrl = new URL(apiOrigin.trim());
+  } catch {
+    return { error: 'Invalid API_ORIGIN configuration.' };
+  }
+  if (originUrl.protocol !== 'https:' && originUrl.protocol !== 'http:') {
+    return { error: 'API_ORIGIN must use http:// or https://.' };
+  }
+  if (originUrl.host.toLowerCase() === incoming.host.toLowerCase()) {
+    return {
+      error:
+        'API_ORIGIN points to the same Cloudflare host (proxy loop blocked). Point API_ORIGIN to your Express backend URL.',
+    };
+  }
   const base = apiOrigin.trim().replace(/\/+$/, '');
-  return `${base}${incoming.pathname}${incoming.search}`;
+  return { targetUrl: `${base}${incoming.pathname}${incoming.search}` };
 }
 
 function copyRequestHeaders(source: Headers, incomingUrl: URL): Headers {
@@ -75,11 +89,9 @@ export async function onRequest(context: PagesFunctionContext): Promise<Response
   }
 
   const incomingUrl = new URL(request.url);
-  let targetUrl: string;
-  try {
-    targetUrl = buildTargetUrl(request.url, apiOrigin);
-  } catch {
-    return new Response(JSON.stringify({ error: 'Invalid API_ORIGIN configuration.' }), {
+  const { targetUrl, error } = buildTargetUrl(incomingUrl, apiOrigin);
+  if (error || !targetUrl) {
+    return new Response(JSON.stringify({ error: error ?? 'Invalid API_ORIGIN configuration.' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });

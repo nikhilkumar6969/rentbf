@@ -2,6 +2,7 @@ import { generate } from 'otplib';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { onRequest as apiProxyOnRequest } from '../functions/api/[[path]]';
+import workerProxy from '../worker/index';
 import { createApp } from '../server/app';
 import { loadConfig } from '../server/config';
 import type { GoogleOAuthProvider } from '../server/services/googleOAuth';
@@ -610,5 +611,78 @@ describe('DUOZA Chhattisgarh API, Safety, Payments & Auth Regression Tests', () 
     } finally {
       fetchSpy.mockRestore();
     }
+  });
+
+  it('routes /api/* through worker/index.ts proxy, blocks self-loops, and delegates SPA paths to ASSETS', async () => {
+    const assetsFetch = vi.fn(async () => new Response('<html>SPA</html>', { status: 200 }));
+    const assets = { fetch: assetsFetch };
+
+    // Non-API path goes straight to ASSETS
+    const spaRes = await workerProxy.fetch(
+      new Request('https://duoza.workers.dev/explore', { method: 'GET' }),
+      { API_ORIGIN: 'https://api.example.com', ASSETS: assets }
+    );
+    expect(spaRes.status).toBe(200);
+    expect(assetsFetch).toHaveBeenCalledTimes(1);
+
+    // Missing API_ORIGIN returns 503 (never 405, never hits ASSETS)
+    const missingRes = await workerProxy.fetch(
+      new Request('https://duoza.workers.dev/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'a@b.com', password: 'secret' }),
+      }),
+      { ASSETS: assets }
+    );
+    expect(missingRes.status).toBe(503);
+    expect(assetsFetch).toHaveBeenCalledTimes(1);
+
+    // Self-referencing API_ORIGIN is blocked with 500 to prevent proxy loops
+    const loopRes = await workerProxy.fetch(
+      new Request('https://duoza.workers.dev/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'a@b.com', password: 'secret' }),
+      }),
+      { API_ORIGIN: 'https://duoza.workers.dev', ASSETS: assets }
+    );
+    expect(loopRes.status).toBe(500);
+    expect(await loopRes.json()).toMatchObject({
+      error: expect.stringContaining('proxy loop blocked'),
+    });
+
+    // Valid API_ORIGIN forwards POST body and preserves multiple Set-Cookie headers
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      const headers = new Headers({ 'Content-Type': 'application/json' });
+      headers.append('Set-Cookie', 'duoza_sid=s1; Path=/; HttpOnly; SameSite=Lax');
+      headers.append('Set-Cookie', 'duoza_challenge=c1; Path=/; HttpOnly; SameSite=Lax');
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+    });
+
+    try {
+      const okRes = await workerProxy.fetch(
+        new Request('https://duoza.workers.dev/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'a@b.com', password: 'secret' }),
+        }),
+        { API_ORIGIN: 'https://api.example.com/', ASSETS: assets }
+      );
+      expect(okRes.status).toBe(200);
+      const cookies = (
+        okRes.headers as Headers & { getSetCookie?: () => string[] }
+      ).getSetCookie?.();
+      expect(cookies).toHaveLength(2);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      fetchSpy.mockRestore();
+    }
+
+    // Pages Function self-loop guard also returns 500
+    const pagesLoopRes = await apiProxyOnRequest({
+      request: new Request('https://duoza.pages.dev/api/auth/login', { method: 'POST' }),
+      env: { API_ORIGIN: 'https://duoza.pages.dev' },
+    });
+    expect(pagesLoopRes.status).toBe(500);
   });
 });
