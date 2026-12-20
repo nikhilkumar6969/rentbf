@@ -103,7 +103,7 @@ export function AuthPage({
   const effectiveMode = canRegister ? mode : mode === 'forgot' ? 'forgot' : 'login';
 
   const inputCls =
-    'w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100';
+    'w-full rounded-xl border border-stoneLine bg-canvas py-2.5 pl-10 pr-4 text-sm text-ink-soft placeholder:text-ink-muted focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink/10';
 
   const handlePortalChange = (nextPortal: UserRole) => {
     setPortal(nextPortal);
@@ -281,14 +281,14 @@ export function AuthPage({
   if (requiresTwoFactor) {
     return (
       <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-rose-900/5">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
+        <div className="rounded-3xl border border-stoneLine bg-white p-8 shadow-xl shadow-card">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
             <ShieldCheck className="h-6 w-6" />
           </span>
-          <h1 className="mt-4 text-center text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-center editorial-heading text-3xl">
             Two-factor verification
           </h1>
-          <p className="mt-1.5 text-center text-sm text-slate-600">
+          <p className="mt-1.5 text-center text-sm text-ink-secondary">
             Enter the 6-digit code from your authenticator app
             {pendingEmail ? ` for ${pendingEmail}` : ''}.
           </p>
@@ -302,17 +302,17 @@ export function AuthPage({
               value={totpCode}
               onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
               placeholder="000000"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-2xl font-bold tracking-[0.4em] text-slate-900 placeholder:text-slate-300 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100"
+              className="w-full rounded-xl border border-stoneLine bg-canvas px-4 py-3 text-center text-2xl font-bold tracking-[0.4em] text-ink placeholder:text-slate-300 focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink/10"
             />
             {error && (
-              <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+              <p role="alert" className="rounded-xl bg-brand-soft px-3 py-2 text-xs font-medium text-brand">
                 {error}
               </p>
             )}
             <button
               type="submit"
               disabled={busy || totpCode.length !== 6}
-              className="w-full rounded-full bg-rose-500 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-500/25 hover:bg-rose-600 disabled:opacity-50"
+              className="w-full rounded-full bg-brand py-3 text-sm font-semibold text-white shadow-lg shadow-rose-500/25 hover:bg-brand-hover disabled:opacity-50"
             >
               {busy ? 'Verifying…' : 'Verify & continue'}
             </button>
@@ -324,26 +324,26 @@ export function AuthPage({
 
   return (
     <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-rose-900/5 sm:p-8">
+      <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-xl shadow-card sm:p-8">
         <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-rose-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-brand">
             DUOZA {activePortal.label} Portal
           </span>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-3 editorial-heading text-3xl">
             {effectiveMode === 'forgot'
               ? 'Reset your password'
               : effectiveMode === 'login'
                 ? `${activePortal.label} sign in`
                 : `Create ${activePortal.label.toLowerCase()} account`}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">{activePortal.subtitle}</p>
+          <p className="mt-1 text-sm text-ink-secondary">{activePortal.subtitle}</p>
         </div>
 
         {/* 3-Role Login Option Selector */}
         <div
           role="tablist"
           aria-label="Login role options"
-          className="mt-6 grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1.5"
+          className="mt-6 grid grid-cols-3 gap-1.5 rounded-2xl bg-linen p-1.5"
         >
           {PORTALS.map((p) => {
             const Icon = p.icon;
@@ -357,8 +357,8 @@ export function AuthPage({
                 onClick={() => handlePortalChange(p.id)}
                 className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold ${
                   selected
-                    ? 'bg-white text-rose-600 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-brand shadow-sm'
+                    : 'text-ink-secondary hover:text-ink'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -373,7 +373,7 @@ export function AuthPage({
             <button
               type="button"
               onClick={() => handleModeChange('login')}
-              className="mb-4 flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-rose-600"
+              className="mb-4 flex items-center gap-1 text-xs font-semibold text-ink-secondary hover:text-brand"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
             </button>
@@ -400,7 +400,7 @@ export function AuthPage({
                 )}
                 {resetStage === 'request' ? (
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                     <input
                       type="email"
                       aria-label="Account email address"
@@ -418,10 +418,10 @@ export function AuthPage({
                       value={resetToken}
                       onChange={(e) => setResetToken(e.target.value)}
                       placeholder="Paste reset token"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-mono text-slate-800 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100"
+                      className="w-full rounded-xl border border-stoneLine bg-canvas px-4 py-2.5 text-xs font-mono text-ink-soft focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink/10"
                     />
                     <div className="relative">
-                      <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                       <input
                         type="password"
                         aria-label="New password"
@@ -434,14 +434,14 @@ export function AuthPage({
                   </>
                 )}
                 {error && (
-                  <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                  <p role="alert" className="rounded-xl bg-brand-soft px-3 py-2 text-xs font-medium text-brand">
                     {error}
                   </p>
                 )}
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full rounded-full bg-rose-500 py-3 text-sm font-semibold text-white shadow-sm hover:bg-rose-600 disabled:opacity-50"
+                  className="w-full rounded-full bg-brand py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover disabled:opacity-50"
                 >
                   {busy
                     ? 'Please wait…'
@@ -455,14 +455,14 @@ export function AuthPage({
         ) : (
           <>
             {canRegister && (
-              <div className="mt-4 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+              <div className="mt-4 grid grid-cols-2 rounded-xl bg-linen p-1">
                 <button
                   type="button"
                   onClick={() => handleModeChange('login')}
                   className={`rounded-lg py-2 text-sm font-semibold ${
                     effectiveMode === 'login'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-ink shadow-sm'
+                      : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   Sign in
@@ -472,8 +472,8 @@ export function AuthPage({
                   onClick={() => handleModeChange('register')}
                   className={`rounded-lg py-2 text-sm font-semibold ${
                     effectiveMode === 'register'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-ink shadow-sm'
+                      : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   {portal === 'companion' ? 'Join as companion' : 'Create account'}
@@ -484,7 +484,7 @@ export function AuthPage({
             <form noValidate onSubmit={handlePasswordSubmit} className="mt-5 space-y-3.5">
               {effectiveMode === 'register' && (
                 <div className="relative">
-                  <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                   <input
                     type="text"
                     aria-label="Full name"
@@ -508,16 +508,16 @@ export function AuthPage({
                         value={age}
                         onChange={(e) => setAge(e.target.value)}
                         placeholder="Age"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100"
+                        className="w-full rounded-xl border border-stoneLine bg-canvas px-3 py-2.5 text-sm text-ink-soft focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink/10"
                       />
                     </div>
                     <div className="relative col-span-1">
-                      <MapPin className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                      <MapPin className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
                       <select
                         aria-label="Chhattisgarh City"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-7 pr-2 text-sm text-slate-800 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100"
+                        className="w-full rounded-xl border border-stoneLine bg-canvas py-2.5 pl-7 pr-2 text-sm text-ink-soft focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink/10"
                       >
                         {CG_CITIES.map((c) => (
                           <option key={c} value={c}>
@@ -535,7 +535,7 @@ export function AuthPage({
                         value={hourlyRate}
                         onChange={(e) => setHourlyRate(e.target.value)}
                         placeholder="₹/hr"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100"
+                        className="w-full rounded-xl border border-stoneLine bg-canvas px-3 py-2.5 text-sm text-ink-soft focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink/10"
                       />
                     </div>
                   </div>
@@ -545,13 +545,13 @@ export function AuthPage({
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Short bio (optional, min 10 chars if provided)"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100"
+                    className="w-full rounded-xl border border-stoneLine bg-canvas px-3.5 py-2.5 text-sm text-ink-soft placeholder:text-ink-muted focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink/10"
                   />
                 </>
               )}
 
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                 <input
                   type="email"
                   aria-label="Email address"
@@ -564,7 +564,7 @@ export function AuthPage({
               </div>
 
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                 <input
                   type="password"
                   aria-label="Password"
@@ -581,7 +581,7 @@ export function AuthPage({
                   <button
                     type="button"
                     onClick={() => handleModeChange('forgot')}
-                    className="text-xs font-semibold text-rose-600 hover:underline"
+                    className="text-xs font-semibold text-brand hover:underline"
                   >
                     Forgot password?
                   </button>
@@ -589,13 +589,13 @@ export function AuthPage({
               )}
 
               {effectiveMode === 'register' && (
-                <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs text-slate-700">
+                <div className="space-y-2.5 rounded-2xl border border-stoneLine bg-canvas/80 p-3.5 text-xs text-ink-soft">
                   <label className="flex items-start gap-2.5">
                     <input
                       type="checkbox"
                       checked={isAdultConfirmed}
                       onChange={(e) => setIsAdultConfirmed(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-rose-500"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
                     />
                     <span>
                       <strong>18+ Age Verification:</strong> I confirm that I am at least 18 years
@@ -607,14 +607,14 @@ export function AuthPage({
                       type="checkbox"
                       checked={acceptedTerms}
                       onChange={(e) => setAcceptedTerms(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-rose-500"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
                     />
                     <span>
                       I agree to the{' '}
                       <button
                         type="button"
                         onClick={() => onNavigate('terms')}
-                        className="font-semibold text-rose-600 underline"
+                        className="font-semibold text-brand underline"
                       >
                         Terms
                       </button>
@@ -622,7 +622,7 @@ export function AuthPage({
                       <button
                         type="button"
                         onClick={() => onNavigate('privacy')}
-                        className="font-semibold text-rose-600 underline"
+                        className="font-semibold text-brand underline"
                       >
                         Privacy Policy
                       </button>
@@ -630,7 +630,7 @@ export function AuthPage({
                       <button
                         type="button"
                         onClick={() => onNavigate('safety')}
-                        className="font-semibold text-rose-600 underline"
+                        className="font-semibold text-brand underline"
                       >
                         Strictly Platonic (Non-Sexual) Policy
                       </button>
@@ -641,7 +641,7 @@ export function AuthPage({
               )}
 
               {error && (
-                <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                <p role="alert" className="rounded-xl bg-brand-soft px-3 py-2 text-xs font-medium text-brand">
                   {error}
                 </p>
               )}
@@ -649,7 +649,7 @@ export function AuthPage({
               <button
                 type="submit"
                 disabled={busy}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-rose-500 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-500/25 hover:bg-rose-600 active:scale-[0.98] disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3 text-sm font-semibold text-white shadow-lg shadow-rose-500/25 hover:bg-brand-hover active:scale-[0.98] disabled:opacity-50"
               >
                 <span>
                   {busy
@@ -664,7 +664,7 @@ export function AuthPage({
               </button>
             </form>
 
-            <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
+            <div className="my-6 flex items-center gap-3 text-xs text-ink-muted">
               <div className="h-px flex-1 bg-slate-200" />
               <span>or continue with</span>
               <div className="h-px flex-1 bg-slate-200" />
@@ -675,16 +675,16 @@ export function AuthPage({
                 type="button"
                 disabled={busy}
                 onClick={handlePasskeyLogin}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-stoneLine bg-white py-2.5 text-sm font-semibold text-ink-soft hover:border-slate-300 hover:bg-canvas disabled:opacity-50"
               >
-                <KeyRound className="h-4 w-4 text-rose-500" />
+                <KeyRound className="h-4 w-4 text-brand" />
                 Sign in with a Passkey
               </button>
 
               {portal === 'user' && googleOAuthConfigured && (
                 <a
                   href="/api/auth/google"
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-stoneLine bg-white py-2.5 text-sm font-semibold text-ink-soft hover:border-slate-300 hover:bg-canvas"
                 >
                   <span className="font-bold text-sky-600">G</span>
                   Continue with Google

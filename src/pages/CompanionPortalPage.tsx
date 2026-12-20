@@ -242,32 +242,32 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
   };
 
   const inputCls =
-    'w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100';
+    'w-full rounded-xl border border-stoneLine bg-canvas px-3.5 py-2.5 text-sm text-ink-soft focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink/10';
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
             <Sparkles className="h-3.5 w-3.5" /> Companion Portal
           </span>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-2 editorial-heading text-4xl">
             Welcome, {profile?.name ?? user.name}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-ink-secondary">
             Update your Chhattisgarh profile, photo, availability, ID verification, and bookings.
           </p>
         </div>
         {profile && (
-          <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+          <div className="flex items-center gap-3 rounded-2xl border border-stoneLine bg-white px-4 py-3 shadow-sm">
             <img
               src={profile.photo_url}
               alt={profile.name}
               className="h-11 w-11 rounded-xl object-cover object-top"
             />
             <div className="text-sm">
-              <p className="font-bold text-slate-900">₹{profile.hourly_rate}/hr</p>
-              <p className="text-xs text-slate-500">
+              <p className="font-bold text-ink">₹{profile.hourly_rate}/hr</p>
+              <p className="text-xs text-ink-muted">
                 ★ {Number(profile.rating).toFixed(1)} · {profile.city} ·{' '}
                 <span className="capitalize font-semibold">{profile.verification_status}</span>
               </p>
@@ -277,7 +277,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
       </div>
 
       {error && (
-        <div role="alert" className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div role="alert" className="mt-6 rounded-xl border border-brand-border bg-brand-soft px-4 py-3 text-sm text-brand">
           {error}
         </div>
       )}
@@ -295,15 +295,15 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
       ) : (
         <div className="mt-8 grid gap-8 lg:grid-cols-5">
           <div className="space-y-6 lg:col-span-2">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-900">Your public profile</h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+            <section className="editorial-card p-6">
+              <h2 className="text-lg font-bold text-ink">Your public profile</h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Changes appear immediately in Explore and on your profile page.
               </p>
 
               <form onSubmit={handleSaveProfile} className="mt-5 space-y-3.5">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Display name</label>
+                  <label className="mb-1 block text-xs font-medium text-ink-secondary">Display name</label>
                   <input
                     type="text"
                     required
@@ -315,7 +315,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
 
                 <div className="grid grid-cols-3 gap-2.5">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-600">Age</label>
+                    <label className="mb-1 block text-xs font-medium text-ink-secondary">Age</label>
                     <input
                       type="number"
                       min={18}
@@ -327,7 +327,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-600">City</label>
+                    <label className="mb-1 block text-xs font-medium text-ink-secondary">City</label>
                     <select
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
@@ -341,7 +341,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-600">Rate (₹/hr)</label>
+                    <label className="mb-1 block text-xs font-medium text-ink-secondary">Rate (₹/hr)</label>
                     <input
                       type="number"
                       min={200}
@@ -356,8 +356,8 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
 
                 <div>
                   <div className="mb-1 flex items-center justify-between">
-                    <label className="block text-xs font-medium text-slate-600">Profile photo</label>
-                    <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-rose-600 hover:underline">
+                    <label className="block text-xs font-medium text-ink-secondary">Profile photo</label>
+                    <label className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-brand hover:underline">
                       <Upload className="h-3 w-3" /> Upload image
                       <input
                         type="file"
@@ -378,7 +378,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Bio</label>
+                  <label className="mb-1 block text-xs font-medium text-ink-secondary">Bio</label>
                   <textarea
                     rows={3}
                     required
@@ -390,7 +390,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">
+                  <label className="mb-1 block text-xs font-medium text-ink-secondary">
                     Interests (comma-separated)
                   </label>
                   <input
@@ -402,7 +402,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">
+                  <label className="mb-1 block text-xs font-medium text-ink-secondary">
                     Languages (comma-separated)
                   </label>
                   <input
@@ -414,14 +414,14 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                   />
                 </div>
 
-                <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
-                  <label className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <div className="space-y-2.5 rounded-2xl border border-stoneLine bg-canvas p-3.5">
+                  <label className="flex items-center justify-between text-xs font-semibold text-ink-soft">
                     <span>Accepting new bookings</span>
                     <input
                       type="checkbox"
                       checked={isAvailable}
                       onChange={(e) => setIsAvailable(e.target.checked)}
-                      className="h-4 w-4 accent-rose-500"
+                      className="h-4 w-4 accent-brand"
                     />
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -434,8 +434,8 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                           onClick={() => toggleDay(day)}
                           className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
                             active
-                              ? 'bg-rose-500 text-white'
-                              : 'border border-slate-200 bg-white text-slate-600'
+                              ? 'bg-brand text-white'
+                              : 'border border-stoneLine bg-white text-ink-secondary'
                           }`}
                         >
                           {day}
@@ -456,7 +456,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-rose-500 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-600 disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-brand py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover disabled:opacity-50"
                 >
                   <Save className="h-4 w-4" />
                   {saving ? 'Saving…' : 'Save profile'}
@@ -464,9 +464,9 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
               </form>
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="editorial-card p-6">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <h2 className="flex items-center gap-2 text-base font-bold text-ink">
                   <ShieldCheck className="h-4 w-4 text-emerald-600" /> Identity Verification
                 </h2>
                 <span
@@ -480,7 +480,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                   {profile?.verification_status ?? 'pending'}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-ink-muted">
                 Submit your government ID document type and last 4 digits for Admin verification.
               </p>
               <form noValidate onSubmit={handleSubmitVerification} className="mt-4 space-y-3">
@@ -510,7 +510,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                  className="w-full rounded-full border border-stoneLine bg-canvas py-2 text-xs font-semibold text-ink-soft hover:bg-linen"
                 >
                   Submit / Update ID Verification
                 </button>
@@ -519,19 +519,19 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
           </div>
 
           <div className="space-y-6 lg:col-span-3">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="editorial-card p-6">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">Incoming booking requests</h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <h2 className="text-lg font-bold text-ink">Incoming booking requests</h2>
+                <p className="mt-0.5 text-xs text-ink-muted">
                   {bookings.length} {bookings.length === 1 ? 'request' : 'requests'} assigned to you
                 </p>
               </div>
 
               {bookings.length === 0 ? (
-                <div className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-10 text-center">
+                <div className="mt-6 rounded-2xl border border-dashed border-stoneLine bg-canvas p-10 text-center">
                   <Calendar className="mx-auto h-9 w-9 text-slate-300" />
-                  <p className="mt-2 font-medium text-slate-600">No booking requests yet</p>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-2 font-medium text-ink-secondary">No booking requests yet</p>
+                  <p className="mt-1 text-xs text-ink-muted">
                     When customers book you, their requests will appear here for confirmation.
                   </p>
                 </div>
@@ -540,19 +540,19 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                   {bookings.map((b) => (
                     <li
                       key={b.id}
-                      className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                      className="rounded-2xl border border-stoneLine bg-canvas/70 p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-bold text-slate-900">{b.activity}</span>
+                            <span className="font-bold text-ink">{b.activity}</span>
                             <span
                               className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${BOOKING_STATUS_STYLES[b.status]}`}
                             >
                               {b.status}
                             </span>
                           </div>
-                          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-secondary">
                             <span className="flex items-center gap-1">
                               <Calendar className="h-3.5 w-3.5" /> {b.date} at {b.start_time}
                             </span>
@@ -567,14 +567,14 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                             </span>
                           </div>
                           {b.note && (
-                            <p className="mt-2 text-xs italic text-slate-500">&ldquo;{b.note}&rdquo;</p>
+                            <p className="mt-2 text-xs italic text-ink-muted">&ldquo;{b.note}&rdquo;</p>
                           )}
                         </div>
-                        <p className="text-lg font-extrabold text-slate-900">₹{b.total_price}</p>
+                        <p className="text-lg font-extrabold text-ink">₹{b.total_price}</p>
                       </div>
 
                       {(b.status === 'pending' || b.status === 'confirmed') && (
-                        <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-200/80 pt-3">
+                        <div className="mt-3 flex flex-wrap gap-2 border-t border-stoneLine/80 pt-3">
                           {b.status === 'pending' && (
                             <button
                               type="button"
@@ -599,7 +599,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                             type="button"
                             disabled={busyBookingId === b.id}
                             onClick={() => handleBookingStatus(b.id, 'cancelled')}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-stoneLine bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-secondary hover:border-brand-border hover:bg-brand-soft hover:text-brand disabled:opacity-50"
                           >
                             <XCircle className="h-3.5 w-3.5" /> Decline / Cancel
                           </button>
@@ -611,12 +611,12 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
               )}
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-                <MessageSquare className="h-5 w-5 text-rose-500" /> Customer Messages
+            <section className="editorial-card p-6">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
+                <MessageSquare className="h-5 w-5 text-brand" /> Customer Messages
               </h2>
               {threads.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-500">No customer messages yet.</p>
+                <p className="mt-3 text-xs text-ink-muted">No customer messages yet.</p>
               ) : (
                 <div className="mt-4 space-y-4">
                   <div className="flex flex-wrap gap-2">
@@ -627,15 +627,15 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                         onClick={() => setActiveThreadUserId(t.user_id)}
                         className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                           activeThreadUserId === t.user_id
-                            ? 'bg-rose-500 text-white'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            ? 'bg-brand text-white'
+                            : 'bg-linen text-ink-soft hover:bg-slate-200'
                         }`}
                       >
                         {t.customer_name} ({t.message_count})
                       </button>
                     ))}
                   </div>
-                  <div className="max-h-56 space-y-2 overflow-y-auto rounded-xl bg-slate-50 p-3">
+                  <div className="max-h-56 space-y-2 overflow-y-auto rounded-xl bg-canvas p-3">
                     {messages.map((m) => (
                       <div
                         key={m.id}
@@ -646,8 +646,8 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                         <div
                           className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs ${
                             m.sender_role === 'companion'
-                              ? 'bg-rose-500 text-white'
-                              : 'bg-white text-slate-800 shadow-sm'
+                              ? 'bg-brand text-white'
+                              : 'bg-white text-ink-soft shadow-sm'
                           }`}
                         >
                           <p className="font-semibold opacity-80">{m.sender_name}</p>
@@ -667,7 +667,7 @@ export function CompanionPortalPage({ user, onCompanionsChanged }: CompanionPort
                     <button
                       type="submit"
                       disabled={!replyText.trim()}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-rose-500 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-600 disabled:opacity-50"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                     >
                       <Send className="h-3.5 w-3.5" /> Reply
                     </button>

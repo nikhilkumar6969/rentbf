@@ -321,10 +321,10 @@ export function SecurityPage({
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+        <h1 className="editorial-heading text-4xl">
           Account, Profile &amp; Security
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-ink-secondary">
           Update your profile &amp; photo, manage Argon2id password, TOTP 2FA, passkeys, sessions, and privacy.
         </p>
       </div>
@@ -337,12 +337,12 @@ export function SecurityPage({
       )}
 
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div role="alert" className="rounded-xl border border-brand-border bg-brand-soft px-4 py-3 text-sm text-brand">
           {error}
         </div>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="editorial-card p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
             {avatarUrl ? (
@@ -352,25 +352,25 @@ export function SecurityPage({
                 className="h-14 w-14 rounded-2xl object-cover shadow-sm"
               />
             ) : (
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-soft text-brand">
                 <User className="h-6 w-6" />
               </span>
             )}
             <div>
-              <h2 className="text-lg font-bold text-slate-900">{user.name}</h2>
-              <p className="text-sm text-slate-500">{user.email}</p>
+              <h2 className="text-lg font-bold text-ink">{user.name}</h2>
+              <p className="text-sm text-ink-muted">{user.email}</p>
               <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                <span className="rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700">
+                <span className="rounded-full bg-linen px-3 py-1 font-medium text-ink-soft">
                   18+ Verified: {user.isAdultConfirmed ? 'Yes' : 'No'}
                 </span>
-                <span className="rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700">
+                <span className="rounded-full bg-linen px-3 py-1 font-medium text-ink-soft">
                   Active sessions: {sessionCount}
                 </span>
               </div>
             </div>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-stoneLine bg-canvas px-4 py-2 text-xs font-semibold text-ink-soft hover:bg-linen">
             <Upload className="h-3.5 w-3.5" />
             Upload avatar
             <input
@@ -389,7 +389,7 @@ export function SecurityPage({
             value={profileName}
             onChange={(e) => setProfileName(e.target.value)}
             placeholder="Your full name"
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-800 focus:border-rose-400 focus:bg-white focus:outline-none"
+            className="rounded-xl border border-stoneLine bg-canvas px-3.5 py-2 text-sm text-ink-soft focus:border-ink focus:bg-white focus:outline-none"
           />
           <input
             type="text"
@@ -397,27 +397,27 @@ export function SecurityPage({
             value={avatarUrl}
             onChange={(e) => setAvatarUrl(e.target.value)}
             placeholder="Avatar image URL (optional)"
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-800 focus:border-rose-400 focus:bg-white focus:outline-none"
+            className="rounded-xl border border-stoneLine bg-canvas px-3.5 py-2 text-sm text-ink-soft focus:border-ink focus:bg-white focus:outline-none"
           />
           <button
             type="submit"
             disabled={busy}
-            className="rounded-full bg-rose-500 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-600 disabled:opacity-50"
+            className="rounded-full bg-brand px-5 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
           >
             Save profile
           </button>
         </form>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="editorial-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linen text-ink-soft">
               <Laptop className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="font-bold text-slate-900">Active Sessions ({sessions.length})</h2>
-              <p className="mt-0.5 text-sm text-slate-500">
+              <h2 className="font-bold text-ink">Active Sessions ({sessions.length})</h2>
+              <p className="mt-0.5 text-sm text-ink-muted">
                 Review active sign-in sessions and revoke any unrecognized device.
               </p>
             </div>
@@ -426,19 +426,19 @@ export function SecurityPage({
             type="button"
             disabled={busy}
             onClick={handleLogoutAll}
-            className="flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+            className="flex items-center gap-2 rounded-full border border-stoneLine px-4 py-2 text-xs font-semibold text-ink-soft transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign out all devices
           </button>
         </div>
 
-        <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-100">
+        <ul className="mt-4 divide-y divide-stoneLine/70 rounded-xl border border-stoneLine/70">
           {sessions.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-ink-soft">
                     {s.ipAddress ?? 'Local Session'}
                   </span>
                   {s.isCurrent && (
@@ -447,7 +447,7 @@ export function SecurityPage({
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 max-w-md truncate text-slate-500">
+                <p className="mt-0.5 max-w-md truncate text-ink-muted">
                   {s.userAgent ?? 'Web browser'} · Started {new Date(s.createdAt).toLocaleString()}
                 </p>
               </div>
@@ -455,7 +455,7 @@ export function SecurityPage({
                 type="button"
                 disabled={busy}
                 onClick={() => handleRevokeSession(s.id, s.isCurrent)}
-                className="rounded-full border border-slate-200 px-3 py-1 font-semibold text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                className="rounded-full border border-stoneLine px-3 py-1 font-semibold text-ink-soft hover:border-brand-border hover:bg-brand-soft hover:text-brand"
               >
                 {s.isCurrent ? 'Sign out' : 'Revoke'}
               </button>
@@ -464,14 +464,14 @@ export function SecurityPage({
         </ul>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="editorial-card p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
             <Lock className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-bold text-slate-900">Change Password</h2>
-            <p className="mt-0.5 text-sm text-slate-500">
+            <h2 className="font-bold text-ink">Change Password</h2>
+            <p className="mt-0.5 text-sm text-ink-muted">
               Update your password (minimum 8 characters, stored with Argon2id).
             </p>
           </div>
@@ -484,7 +484,7 @@ export function SecurityPage({
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Current password"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-800 focus:border-rose-400 focus:bg-white focus:outline-none"
+              className="rounded-xl border border-stoneLine bg-canvas px-3.5 py-2 text-sm text-ink-soft focus:border-ink focus:bg-white focus:outline-none"
             />
           )}
           <input
@@ -493,19 +493,19 @@ export function SecurityPage({
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="New password (8+ chars)"
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-800 focus:border-rose-400 focus:bg-white focus:outline-none"
+            className="rounded-xl border border-stoneLine bg-canvas px-3.5 py-2 text-sm text-ink-soft focus:border-ink focus:bg-white focus:outline-none"
           />
           <button
             type="submit"
             disabled={busy}
-            className="rounded-full bg-rose-500 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-600 disabled:opacity-50"
+            className="rounded-full bg-brand px-5 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
           >
             Update password
           </button>
         </form>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="editorial-card p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <span
@@ -520,8 +520,8 @@ export function SecurityPage({
               )}
             </span>
             <div>
-              <h2 className="font-bold text-slate-900">Two-Factor Authentication (TOTP)</h2>
-              <p className="mt-0.5 text-sm text-slate-500">
+              <h2 className="font-bold text-ink">Two-Factor Authentication (TOTP)</h2>
+              <p className="mt-0.5 text-sm text-ink-muted">
                 {user.twoFactorEnabled
                   ? 'Your account requires a 6-digit authenticator code on password sign-in.'
                   : 'Add an extra verification step with Google Authenticator, 1Password, or Authy.'}
@@ -534,7 +534,7 @@ export function SecurityPage({
               type="button"
               disabled={busy}
               onClick={handleStart2FA}
-              className="rounded-full bg-rose-500 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-600 disabled:opacity-50"
+              className="rounded-full bg-brand px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-hover disabled:opacity-50"
             >
               Enable 2FA
             </button>
@@ -542,7 +542,7 @@ export function SecurityPage({
         </div>
 
         {totpSetup && !user.twoFactorEnabled && (
-          <div className="mt-6 grid gap-6 rounded-2xl border border-slate-100 bg-slate-50 p-5 sm:grid-cols-[200px_1fr]">
+          <div className="mt-6 grid gap-6 rounded-2xl border border-stoneLine/70 bg-canvas p-5 sm:grid-cols-[200px_1fr]">
             <div className="flex flex-col items-center justify-center rounded-xl bg-white p-3 shadow-sm">
               <img
                 src={totpSetup.qrCodeDataUrl}
@@ -551,12 +551,12 @@ export function SecurityPage({
               />
             </div>
             <div className="space-y-3">
-              <p className="text-sm font-semibold text-slate-800">
+              <p className="text-sm font-semibold text-ink-soft">
                 1. Scan this QR code in your authenticator app
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ink-muted">
                 Or enter this secret manually:{' '}
-                <code className="break-all rounded bg-white px-2 py-0.5 font-mono text-slate-800">
+                <code className="break-all rounded bg-white px-2 py-0.5 font-mono text-ink-soft">
                   {totpSetup.manualSecret}
                 </code>
               </p>
@@ -569,7 +569,7 @@ export function SecurityPage({
                   value={totpCode}
                   onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
                   placeholder="6-digit code"
-                  className="w-40 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold tracking-widest text-slate-900 focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-100"
+                  className="w-40 rounded-xl border border-stoneLine bg-white px-3.5 py-2 text-sm font-semibold tracking-widest text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                 />
                 <button
                   type="submit"
@@ -584,7 +584,7 @@ export function SecurityPage({
                     setTotpSetup(null);
                     setTotpCode('');
                   }}
-                  className="rounded-full px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800"
+                  className="rounded-full px-3 py-2 text-xs font-medium text-ink-muted hover:text-ink-soft"
                 >
                   Cancel
                 </button>
@@ -594,7 +594,7 @@ export function SecurityPage({
         )}
 
         {user.twoFactorEnabled && (
-          <form onSubmit={handleDisable2FA} className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+          <form onSubmit={handleDisable2FA} className="mt-5 flex flex-wrap items-center gap-2 border-t border-stoneLine/70 pt-4">
             <input
               type="text"
               inputMode="numeric"
@@ -603,12 +603,12 @@ export function SecurityPage({
               value={disableCode}
               onChange={(e) => setDisableCode(e.target.value.replace(/\D/g, ''))}
               placeholder="Current 6-digit code"
-              className="w-44 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-rose-400 focus:bg-white focus:outline-none"
+              className="w-44 rounded-xl border border-stoneLine bg-canvas px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
               disabled={busy || disableCode.length !== 6}
-              className="rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-100 disabled:opacity-50"
+              className="rounded-full border border-brand-border bg-brand-soft px-4 py-2 text-xs font-semibold text-brand hover:bg-rose-100 disabled:opacity-50"
             >
               Disable 2FA
             </button>
@@ -616,14 +616,14 @@ export function SecurityPage({
         )}
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="editorial-card p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
             <Fingerprint className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-bold text-slate-900">Passkeys (WebAuthn)</h2>
-            <p className="mt-0.5 text-sm text-slate-500">
+            <h2 className="font-bold text-ink">Passkeys (WebAuthn)</h2>
+            <p className="mt-0.5 text-sm text-ink-muted">
               Sign in passwordlessly using Touch ID, Face ID, Windows Hello, or a hardware security key.
             </p>
           </div>
@@ -635,12 +635,12 @@ export function SecurityPage({
             value={passkeyName}
             onChange={(e) => setPasskeyName(e.target.value)}
             placeholder="Passkey nickname (e.g. Android Biometrics)"
-            className="min-w-[200px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100"
+            className="min-w-[200px] flex-1 rounded-xl border border-stoneLine bg-canvas px-4 py-2 text-sm text-ink-soft placeholder:text-ink-muted focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink/10"
           />
           <button
             type="submit"
             disabled={busy}
-            className="flex items-center gap-1.5 rounded-full bg-rose-500 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-600 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-full bg-brand px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-hover disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
             Register passkey
@@ -648,18 +648,18 @@ export function SecurityPage({
         </form>
 
         {passkeys.length === 0 ? (
-          <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-center text-xs text-slate-500">
+          <div className="mt-5 rounded-xl border border-dashed border-stoneLine bg-canvas/70 p-5 text-center text-xs text-ink-muted">
             No passkeys registered yet.
           </div>
         ) : (
-          <ul className="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-100">
+          <ul className="mt-5 divide-y divide-stoneLine/70 rounded-xl border border-stoneLine/70">
             {passkeys.map((pk) => (
               <li key={pk.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <KeyRound className="h-4 w-4 text-slate-400" />
+                  <KeyRound className="h-4 w-4 text-ink-muted" />
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">{pk.name}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-sm font-semibold text-ink-soft">{pk.name}</p>
+                    <p className="text-xs text-ink-muted">
                       {pk.deviceType} {pk.backedUp ? '· Synced' : '· Device-bound'} · Added{' '}
                       {new Date(pk.createdAt).toLocaleDateString()}
                     </p>
@@ -670,7 +670,7 @@ export function SecurityPage({
                   disabled={busy}
                   onClick={() => handleDeletePasskey(pk.id)}
                   aria-label={`Remove ${pk.name}`}
-                  className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  className="rounded-lg p-2 text-ink-muted hover:bg-brand-soft hover:text-brand"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -680,34 +680,34 @@ export function SecurityPage({
         )}
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="editorial-card p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linen text-ink-soft">
             <Ban className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-bold text-slate-900">Blocked Companions</h2>
-            <p className="mt-0.5 text-sm text-slate-500">
+            <h2 className="font-bold text-ink">Blocked Companions</h2>
+            <p className="mt-0.5 text-sm text-ink-muted">
               Companions you block are hidden from Explore and cannot message or accept bookings from you.
             </p>
           </div>
         </div>
         {blocks.length === 0 ? (
-          <p className="mt-4 text-xs text-slate-500">You have not blocked any companions.</p>
+          <p className="mt-4 text-xs text-ink-muted">You have not blocked any companions.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-100">
+          <ul className="mt-4 divide-y divide-stoneLine/70 rounded-xl border border-stoneLine/70">
             {blocks.map((b) => {
               const comp = companionById.get(b.companion_id);
               return (
                 <li key={b.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-ink-soft">
                     {comp ? `${comp.name} (${comp.city})` : b.companion_id}
                   </span>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => handleUnblock(b.companion_id)}
-                    className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="rounded-full border border-stoneLine px-3 py-1 text-xs font-semibold text-ink-soft hover:bg-canvas"
                   >
                     Unblock
                   </button>
@@ -719,7 +719,7 @@ export function SecurityPage({
       </section>
 
       {user.role !== 'admin' && (
-        <section className="rounded-2xl border border-rose-200 bg-rose-50/50 p-6">
+        <section className="rounded-2xl border border-brand-border bg-brand-soft/50 p-6">
           <h2 className="font-bold text-rose-900">Delete Account</h2>
           <p className="mt-1 text-xs text-rose-800">
             Permanently remove your DUOZA account, active sessions, passkeys, and companion listing.
@@ -732,7 +732,7 @@ export function SecurityPage({
                 value={deletePassword}
                 onChange={(e) => setDeletePassword(e.target.value)}
                 placeholder="Enter password to confirm"
-                className="min-w-[220px] flex-1 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-rose-400 focus:outline-none"
+                className="min-w-[220px] flex-1 rounded-xl border border-brand-border bg-white px-3.5 py-2 text-sm text-ink-soft focus:border-ink focus:outline-none"
               />
             ) : (
               <input
@@ -741,13 +741,13 @@ export function SecurityPage({
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                 placeholder="Type DELETE to confirm"
-                className="min-w-[220px] flex-1 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-rose-400 focus:outline-none"
+                className="min-w-[220px] flex-1 rounded-xl border border-brand-border bg-white px-3.5 py-2 text-sm text-ink-soft focus:border-ink focus:outline-none"
               />
             )}
             <button
               type="submit"
               disabled={busy}
-              className="rounded-full bg-rose-600 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+              className="rounded-full bg-brand px-5 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
             >
               Delete my account
             </button>
@@ -755,9 +755,9 @@ export function SecurityPage({
         </section>
       )}
 
-      <section className="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-xs text-slate-600">
-        <div className="flex items-center gap-2 font-semibold text-slate-700">
-          <Shield className="h-4 w-4 text-rose-500" />
+      <section className="rounded-2xl border border-stoneLine/70 bg-canvas p-5 text-xs text-ink-secondary">
+        <div className="flex items-center gap-2 font-semibold text-ink-soft">
+          <Shield className="h-4 w-4 text-brand" />
           Security protections active
         </div>
         <p className="mt-1.5 leading-relaxed">

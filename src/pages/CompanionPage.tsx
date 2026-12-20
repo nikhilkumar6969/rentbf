@@ -9,15 +9,20 @@ import {
   CreditCard,
   Flag,
   Globe,
+  Heart,
   Lock,
   MapPin,
+  Maximize2,
   MessageSquare,
   Send,
+  Share2,
   ShieldAlert,
   Smartphone,
   Star,
   Wallet,
+  X,
 } from 'lucide-react';
+import { CompanionCard } from '@/components/CompanionCard';
 import {
   blockCompanion,
   createBooking,
@@ -41,10 +46,17 @@ import type {
 
 interface CompanionPageProps {
   companion: Companion;
+  allCompanions: Companion[];
+  recentlyViewedIds: string[];
+  favourites: string[];
+  isFavourite: boolean;
   user: AuthUser | null;
   authenticated: boolean;
   bookings: Booking[];
   initialOpenChat?: boolean;
+  onToggleFavourite: (id: string) => void;
+  onNotify: (message: string, tone?: 'default' | 'success' | 'info') => void;
+  onViewCompanion: (id: string) => void;
   onRequireAuth: () => void;
   onBack: () => void;
   onBooked: () => void;
@@ -75,10 +87,17 @@ const REPORT_REASONS = [
 
 export function CompanionPage({
   companion,
+  allCompanions,
+  recentlyViewedIds,
+  favourites,
+  isFavourite,
   user,
   authenticated,
   bookings,
   initialOpenChat = false,
+  onToggleFavourite,
+  onNotify,
+  onViewCompanion,
   onRequireAuth,
   onBack,
   onBooked,
@@ -87,6 +106,7 @@ export function CompanionPage({
   onRefreshNotifications,
   onNavigate,
 }: CompanionPageProps) {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loadingReviews, setLoadingReviews] = useState(true);
   const [availability, setAvailability] = useState<CompanionAvailability | null>(null);
@@ -361,34 +381,112 @@ export function CompanionPage({
     }
   };
 
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxOpen]);
+
+  const handleShareProfile = async () => {
+    const shareUrl = `${window.location.origin}/companion/${companion.id}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      onNotify('Profile link copied to clipboard', 'success');
+    } catch {
+      onNotify('Copy link from the browser address bar', 'info');
+    }
+  };
+
+  const relatedCompanions = allCompanions
+    .filter((c) => c.id !== companion.id)
+    .sort((a, b) => {
+      const aScore =
+        (a.city === companion.city ? 2 : 0) +
+        a.interests.filter((i) => companion.interests.includes(i)).length;
+      const bScore =
+        (b.city === companion.city ? 2 : 0) +
+        b.interests.filter((i) => companion.interests.includes(i)).length;
+      return bScore - aScore || b.rating - a.rating;
+    })
+    .slice(0, 4);
+
+  const recentlyViewedCompanions = recentlyViewedIds
+    .filter((id) => id !== companion.id)
+    .map((id) => allCompanions.find((c) => c.id === id))
+    .filter((c): c is Companion => Boolean(c))
+    .slice(0, 4);
+
   const inputCls =
-    'w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100 transition-colors';
+    'input-editorial';
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-6 flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-rose-600"
-      >
-        <ArrowLeft className="h-4 w-4" /> Back to explore
-      </button>
+    <div className="editorial-container py-8 sm:py-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-secondary transition-colors hover:text-ink"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to explore
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleShareProfile}
+            className="inline-flex items-center gap-1.5 rounded-full border border-stoneLine bg-white px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-ink"
+          >
+            <Share2 className="h-3.5 w-3.5" /> Share
+          </button>
+          <button
+            type="button"
+            onClick={() => onToggleFavourite(companion.id)}
+            aria-pressed={isFavourite}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+              isFavourite
+                ? 'border-brand bg-brand-soft text-brand'
+                : 'border-stoneLine bg-white text-ink hover:border-ink'
+            }`}
+          >
+            <Heart className={`h-3.5 w-3.5 ${isFavourite ? 'fill-current' : ''}`} />
+            {isFavourite ? 'Saved' : 'Save'}
+          </button>
+        </div>
+      </div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_430px]">
         <div>
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-rose-900/10">
-            <div className="relative aspect-[4/3] sm:aspect-[2/1]">
-              <img
-                src={companion.photo_url}
-                alt={`${companion.name} in ${companion.city}`}
-                className="h-full w-full object-cover object-top"
-              />
-              <div className="hidden sm:block sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-black/85 sm:via-black/45 sm:to-transparent sm:p-6">
-                <h1 className="flex flex-wrap items-center gap-2 text-3xl font-extrabold text-white">
+          <div className="editorial-card overflow-hidden">
+            <div className="group relative aspect-[4/3] bg-linen sm:aspect-[2/1]">
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label={`Zoom portrait of ${companion.name}`}
+                className="block h-full w-full text-left"
+              >
+                <img
+                  src={companion.photo_url}
+                  alt={`${companion.name} in ${companion.city}`}
+                  className="h-full w-full object-cover object-top transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label="Expand portrait"
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-ink shadow-subtle backdrop-blur transition-colors hover:bg-ink hover:text-white"
+              >
+                <Maximize2 className="h-4 w-4" />
+              </button>
+              <div className="pointer-events-none hidden sm:block sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-ink/85 sm:via-ink/40 sm:to-transparent sm:p-7">
+                <h1 className="flex flex-wrap items-center gap-2 font-display text-4xl font-semibold text-white">
                   <span>
                     {companion.name}, {companion.age}
                   </span>
-                  {isVerified && <BadgeCheck className="h-6 w-6 shrink-0 text-sky-400" />}
+                  {isVerified && <BadgeCheck className="h-6 w-6 shrink-0 text-emerald-300" />}
                 </h1>
                 <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-white/90">
                   <span className="flex items-center gap-1">
@@ -407,7 +505,7 @@ export function CompanionPage({
 
             <div className="p-5 sm:hidden">
               <div className="flex items-center justify-between gap-2">
-                <h1 className="text-2xl font-extrabold text-slate-900">
+                <h1 className="text-2xl font-extrabold text-ink">
                   {companion.name}, {companion.age}
                 </h1>
                 {isVerified ? (
@@ -420,24 +518,24 @@ export function CompanionPage({
                   </span>
                 )}
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-secondary">
                 <span className="flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 text-rose-500" /> {companion.city}
+                  <MapPin className="h-3.5 w-3.5 text-brand" /> {companion.city}
                 </span>
                 <span className="flex items-center gap-1">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                   {Number(companion.rating).toFixed(1)} ({companion.reviews_count} reviews)
                 </span>
                 <span className="flex items-center gap-1">
-                  <Globe className="h-3.5 w-3.5 text-slate-500" /> {companion.languages.join(', ')}
+                  <Globe className="h-3.5 w-3.5 text-ink-muted" /> {companion.languages.join(', ')}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="mt-6 rounded-2xl border border-stoneLine bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-bold text-slate-900">About {companion.name}</h2>
+              <h2 className="font-bold text-ink">About {companion.name}</h2>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -448,7 +546,7 @@ export function CompanionPage({
                     }
                     setShowChat((s) => !s);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3.5 py-1.5 text-xs font-semibold text-brand hover:bg-rose-100"
                 >
                   <MessageSquare className="h-3.5 w-3.5" />
                   {showChat ? 'Hide chat' : 'Message companion'}
@@ -460,25 +558,25 @@ export function CompanionPage({
                     setReportStatus(null);
                     setSafetyError(null);
                   }}
-                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-full border border-stoneLine px-3 py-1.5 text-xs font-medium text-ink-secondary hover:bg-canvas"
                 >
                   <Flag className="h-3.5 w-3.5" /> Report
                 </button>
                 <button
                   type="button"
                   onClick={handleBlock}
-                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                  className="inline-flex items-center gap-1 rounded-full border border-stoneLine px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-brand-border hover:bg-brand-soft hover:text-brand"
                 >
                   <Ban className="h-3.5 w-3.5" /> Block
                 </button>
               </div>
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">{companion.bio}</p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{companion.bio}</p>
 
-            <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-3.5 text-xs text-slate-700 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 rounded-xl bg-canvas p-3.5 text-xs text-ink-soft sm:grid-cols-2">
               <div>
-                <p className="font-semibold text-slate-900">Availability</p>
+                <p className="font-semibold text-ink">Availability</p>
                 <p className="mt-0.5">
                   {companion.is_available
                     ? `${companion.available_days.join(', ')} · ${companion.available_hours}`
@@ -486,7 +584,7 @@ export function CompanionPage({
                 </p>
               </div>
               <div>
-                <p className="font-semibold text-slate-900">Verification</p>
+                <p className="font-semibold text-ink">Verification</p>
                 <p className="mt-0.5">
                   {companion.id_doc_type && isVerified
                     ? `Verified via ${companion.id_doc_type} (••••${companion.id_doc_last4})`
@@ -499,7 +597,7 @@ export function CompanionPage({
               {companion.interests.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700"
+                  className="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand"
                 >
                   {tag}
                 </span>
@@ -510,7 +608,7 @@ export function CompanionPage({
           {safetyError && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"
+              className="mt-4 rounded-xl border border-brand-border bg-brand-soft px-4 py-3 text-xs font-medium text-brand"
             >
               {safetyError}
             </div>
@@ -518,8 +616,8 @@ export function CompanionPage({
 
           {showReport && (
             <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/60 p-6">
-              <h3 className="flex items-center gap-2 font-bold text-slate-900">
-                <Flag className="h-4 w-4 text-rose-600" /> Report {companion.name}
+              <h3 className="flex items-center gap-2 font-bold text-ink">
+                <Flag className="h-4 w-4 text-brand" /> Report {companion.name}
               </h3>
               {reportStatus ? (
                 <p className="mt-2 text-sm font-medium text-emerald-700">{reportStatus}</p>
@@ -548,14 +646,14 @@ export function CompanionPage({
                   <div className="flex gap-2">
                     <button
                       type="submit"
-                      className="rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+                      className="rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-hover"
                     >
                       Submit safety report
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowReport(false)}
-                      className="rounded-full px-4 py-2 text-xs font-medium text-slate-600 hover:bg-white"
+                      className="rounded-full px-4 py-2 text-xs font-medium text-ink-secondary hover:bg-white"
                     >
                       Cancel
                     </button>
@@ -566,23 +664,23 @@ export function CompanionPage({
           )}
 
           {showChat && authenticated && (
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h2 className="flex items-center gap-2 font-bold text-slate-900">
-                  <MessageSquare className="h-4 w-4 text-rose-500" /> Chat with {companion.name}
+            <div className="mt-6 editorial-card p-6">
+              <div className="flex items-center justify-between border-b border-stoneLine/70 pb-3">
+                <h2 className="flex items-center gap-2 font-bold text-ink">
+                  <MessageSquare className="h-4 w-4 text-brand" /> Chat with {companion.name}
                 </h2>
                 <span className="text-[11px] font-medium text-emerald-700">
                   Moderated · Platonic Only
                 </span>
               </div>
-              <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+              <p className="mt-2 rounded-xl bg-canvas px-3 py-2 text-[11px] text-ink-secondary">
                 Discuss public meeting venues, timing, and attire. Never share financial OTPs or
                 solicit non-platonic services.
               </p>
 
               <div className="mt-4 max-h-64 space-y-2.5 overflow-y-auto pr-1">
                 {messages.length === 0 ? (
-                  <p className="py-6 text-center text-xs text-slate-500">
+                  <p className="py-6 text-center text-xs text-ink-muted">
                     No messages yet. Say hello to plan your outing in {companion.city}.
                   </p>
                 ) : (
@@ -596,8 +694,8 @@ export function CompanionPage({
                         <div
                           className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
                             isMine
-                              ? 'bg-rose-500 text-white'
-                              : 'bg-slate-100 text-slate-800'
+                              ? 'bg-brand text-white'
+                              : 'bg-linen text-ink-soft'
                           }`}
                         >
                           <p className="font-semibold opacity-80">{m.sender_name}</p>
@@ -609,7 +707,7 @@ export function CompanionPage({
                 )}
               </div>
 
-              {chatError && <p className="mt-2 text-xs text-rose-600">{chatError}</p>}
+              {chatError && <p className="mt-2 text-xs text-brand">{chatError}</p>}
 
               <form onSubmit={handleSendChat} className="mt-4 flex gap-2">
                 <input
@@ -624,7 +722,7 @@ export function CompanionPage({
                   type="submit"
                   disabled={chatBusy || !chatText.trim()}
                   aria-label="Send message"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-rose-500 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-600 disabled:opacity-50"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                 >
                   <Send className="h-3.5 w-3.5" /> Send
                 </button>
@@ -632,16 +730,16 @@ export function CompanionPage({
             </div>
           )}
 
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="font-bold text-slate-900">What clients say</h2>
+          <div className="mt-6 rounded-2xl border border-stoneLine bg-white p-6">
+            <h2 className="font-bold text-ink">What clients say</h2>
             {canLeaveReview && (
               <form
                 noValidate
                 onSubmit={handleSubmitReview}
-                className="mt-4 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4"
+                className="mt-4 space-y-3 rounded-2xl border border-stoneLine bg-canvas p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-slate-800">Leave a verified review</p>
+                  <p className="text-xs font-bold text-ink-soft">Leave a verified review</p>
                   <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
@@ -668,12 +766,12 @@ export function CompanionPage({
                   placeholder="Share how your platonic outing went…"
                   className={inputCls}
                 />
-                {reviewError && <p className="text-xs text-rose-600">{reviewError}</p>}
+                {reviewError && <p className="text-xs text-brand">{reviewError}</p>}
                 {reviewSuccess && <p className="text-xs text-emerald-700">{reviewSuccess}</p>}
                 <button
                   type="submit"
                   disabled={reviewBusy}
-                  className="rounded-full bg-rose-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-rose-600 disabled:opacity-50"
+                  className="rounded-full bg-brand px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                 >
                   {reviewBusy ? 'Publishing…' : 'Publish review'}
                 </button>
@@ -681,22 +779,22 @@ export function CompanionPage({
             )}
 
             {loadingReviews ? (
-              <p className="mt-3 text-sm text-slate-500">Loading reviews…</p>
+              <p className="mt-3 text-sm text-ink-muted">Loading reviews…</p>
             ) : reviews.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500">No reviews yet — be the first to book.</p>
+              <p className="mt-3 text-sm text-ink-muted">No reviews yet — be the first to book.</p>
             ) : (
               <ul className="mt-4 space-y-4">
                 {reviews.map((r) => (
-                  <li key={r.id} className="rounded-xl bg-slate-50 p-4">
+                  <li key={r.id} className="rounded-xl bg-canvas p-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-sm font-semibold text-slate-800">{r.author_name}</p>
+                      <p className="text-sm font-semibold text-ink-soft">{r.author_name}</p>
                       <span className="flex items-center gap-0.5 text-amber-400">
                         {Array.from({ length: r.rating }).map((_, i) => (
                           <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                         ))}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{r.comment}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">{r.comment}</p>
                   </li>
                 ))}
               </ul>
@@ -705,13 +803,13 @@ export function CompanionPage({
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-rose-900/5">
+          <div className="rounded-2xl border border-stoneLine bg-white p-6 shadow-xl shadow-card">
             <div className="flex items-baseline justify-between">
               <p>
-                <span className="text-2xl font-extrabold text-slate-900">
+                <span className="text-2xl font-extrabold text-ink">
                   ₹{companion.hourly_rate}
                 </span>
-                <span className="text-sm text-slate-500"> / hour</span>
+                <span className="text-sm text-ink-muted"> / hour</span>
               </p>
               <span
                 className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -732,18 +830,18 @@ export function CompanionPage({
             )}
 
             {!authenticated ? (
-              <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-center">
-                <Lock className="mx-auto h-7 w-7 text-rose-500" />
-                <p className="mt-2 text-sm font-semibold text-slate-800">
+              <div className="mt-6 rounded-xl border border-stoneLine bg-canvas p-5 text-center">
+                <Lock className="mx-auto h-7 w-7 text-brand" />
+                <p className="mt-2 text-sm font-semibold text-ink-soft">
                   Sign in to book {companion.name}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
                   All bookings require an 18+ verified DUOZA account and platonic conduct consent.
                 </p>
                 <button
                   type="button"
                   onClick={onRequireAuth}
-                  className="mt-4 w-full rounded-full bg-rose-500 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-600"
+                  className="mt-4 w-full rounded-full bg-brand py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover"
                 >
                   Sign in or create 18+ account
                 </button>
@@ -773,28 +871,28 @@ export function CompanionPage({
               </div>
             ) : step === 'payment' ? (
               <form noValidate onSubmit={handleConfirmBookingAndPay} className="mt-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center justify-between border-b border-stoneLine/70 pb-3">
                   <button
                     type="button"
                     onClick={() => {
                       setStep('details');
                       setError(null);
                     }}
-                    className="flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-rose-600"
+                    className="flex items-center gap-1 text-xs font-semibold text-ink-secondary hover:text-brand"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" /> Edit details
                   </button>
-                  <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
+                  <span className="text-xs font-bold uppercase tracking-wider text-brand">
                     Step 2 of 2 · Payment
                   </span>
                 </div>
 
-                <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
-                  <p className="font-bold text-slate-900">{form.activity}</p>
+                <div className="rounded-xl bg-canvas p-3 text-xs text-ink-soft">
+                  <p className="font-bold text-ink">{form.activity}</p>
                   <p className="mt-0.5">
                     {form.date} at {form.startTime} · {form.hours} hrs in {companion.city}
                   </p>
-                  <p className="mt-1.5 flex justify-between border-t border-slate-200 pt-1.5 font-bold text-slate-900">
+                  <p className="mt-1.5 flex justify-between border-t border-stoneLine pt-1.5 font-bold text-ink">
                     <span>Total Payable</span>
                     <span>₹{total}</span>
                   </p>
@@ -815,8 +913,8 @@ export function CompanionPage({
                       }}
                       className={`flex flex-col items-center gap-1 rounded-xl border p-2.5 text-xs font-semibold transition-colors ${
                         paymentMethod === m.id
-                          ? 'border-rose-500 bg-rose-50 text-rose-700'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          ? 'border-brand bg-brand-soft text-brand'
+                          : 'border-stoneLine bg-white text-ink-secondary hover:bg-canvas'
                       }`}
                     >
                       <m.icon className="h-4 w-4" />
@@ -827,7 +925,7 @@ export function CompanionPage({
 
                 {paymentMethod === 'upi' && (
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-600">
+                    <label className="mb-1 block text-xs font-medium text-ink-secondary">
                       UPI ID (GPay / PhonePe / Paytm)
                     </label>
                     <input
@@ -877,14 +975,14 @@ export function CompanionPage({
                 )}
 
                 {paymentMethod === 'pay_at_meetup' && (
-                  <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                  <p className="rounded-xl border border-stoneLine bg-canvas p-3 text-xs text-ink-secondary">
                     No upfront charge. Pay ₹{total} directly via UPI at the start of your public
                     meetup in {companion.city}.
                   </p>
                 )}
 
                 {error && (
-                  <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                  <p role="alert" className="rounded-xl bg-brand-soft px-3 py-2 text-xs font-medium text-brand">
                     {error}
                   </p>
                 )}
@@ -892,7 +990,7 @@ export function CompanionPage({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-full bg-rose-500 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-500/30 hover:bg-rose-600 disabled:opacity-50"
+                  className="w-full rounded-full bg-brand py-3 text-sm font-semibold text-white shadow-lg shadow-subtle hover:bg-brand-hover disabled:opacity-50"
                 >
                   {submitting
                     ? 'Processing…'
@@ -921,7 +1019,7 @@ export function CompanionPage({
                 />
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="mb-1 flex items-center gap-1 text-xs font-medium text-slate-600">
+                    <label className="mb-1 flex items-center gap-1 text-xs font-medium text-ink-secondary">
                       <Calendar className="h-3 w-3" /> Date
                     </label>
                     <input
@@ -934,7 +1032,7 @@ export function CompanionPage({
                     />
                   </div>
                   <div>
-                    <label className="mb-1 flex items-center gap-1 text-xs font-medium text-slate-600">
+                    <label className="mb-1 flex items-center gap-1 text-xs font-medium text-ink-secondary">
                       <Clock className="h-3 w-3" /> Start time
                     </label>
                     <select
@@ -974,9 +1072,9 @@ export function CompanionPage({
                   ))}
                 </select>
                 <div>
-                  <label className="flex items-center justify-between text-sm text-slate-600">
+                  <label className="flex items-center justify-between text-sm text-ink-secondary">
                     Duration
-                    <span className="font-semibold text-slate-800">{form.hours} hours</span>
+                    <span className="font-semibold text-ink-soft">{form.hours} hours</span>
                   </label>
                   <input
                     type="range"
@@ -985,7 +1083,7 @@ export function CompanionPage({
                     max={12}
                     value={form.hours}
                     onChange={(e) => setForm({ ...form, hours: Number(e.target.value) })}
-                    className="mt-1.5 w-full accent-rose-500"
+                    className="mt-1.5 w-full accent-brand"
                   />
                 </div>
                 <textarea
@@ -1002,7 +1100,7 @@ export function CompanionPage({
                     type="checkbox"
                     checked={form.platonicAgreed}
                     onChange={(e) => setForm({ ...form, platonicAgreed: e.target.checked })}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-rose-500"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
                   />
                   <span>
                     I understand this is a <strong>strictly platonic, non-sexual</strong> social
@@ -1010,7 +1108,7 @@ export function CompanionPage({
                     <button
                       type="button"
                       onClick={() => onNavigate('safety')}
-                      className="font-semibold underline hover:text-rose-700"
+                      className="font-semibold underline hover:text-brand"
                     >
                       Safety Rules
                     </button>
@@ -1018,15 +1116,15 @@ export function CompanionPage({
                   </span>
                 </label>
 
-                <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
-                  <span className="text-slate-600">
+                <div className="flex items-center justify-between border-t border-stoneLine/70 pt-3 text-sm">
+                  <span className="text-ink-secondary">
                     ₹{companion.hourly_rate} × {form.hours} hrs
                   </span>
-                  <span className="text-xl font-extrabold text-slate-900">₹{total}</span>
+                  <span className="text-xl font-extrabold text-ink">₹{total}</span>
                 </div>
 
                 {error && (
-                  <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                  <p role="alert" className="rounded-xl bg-brand-soft px-3 py-2 text-xs font-medium text-brand">
                     {error}
                   </p>
                 )}
@@ -1034,11 +1132,11 @@ export function CompanionPage({
                 <button
                   type="submit"
                   disabled={!companion.is_available}
-                  className="w-full rounded-full bg-rose-500 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-500/30 transition-colors hover:bg-rose-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="btn-primary w-full py-3.5"
                 >
                   Continue to payment · ₹{total}
                 </button>
-                <p className="flex items-center justify-center gap-1 text-[11px] text-slate-500">
+                <p className="flex items-center justify-center gap-1 text-[11px] text-ink-muted">
                   <ShieldAlert className="h-3.5 w-3.5 text-amber-600" /> 18+ only · Public venues in Chhattisgarh
                 </p>
               </form>
@@ -1046,6 +1144,78 @@ export function CompanionPage({
           </div>
         </aside>
       </div>
+
+      {/* Related Companions */}
+      {relatedCompanions.length > 0 && (
+        <section className="mt-16 border-t border-stoneLine pt-12">
+          <p className="editorial-eyebrow">Similar Profiles</p>
+          <h2 className="editorial-heading mt-1 text-3xl sm:text-4xl">
+            More companions in Chhattisgarh
+          </h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {relatedCompanions.map((c) => (
+              <CompanionCard
+                key={c.id}
+                companion={c}
+                isFavourite={favourites.includes(c.id)}
+                onToggleFavourite={onToggleFavourite}
+                onView={onViewCompanion}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Recently Viewed Companions */}
+      {recentlyViewedCompanions.length > 0 && (
+        <section className="mt-14 border-t border-stoneLine pt-12">
+          <p className="editorial-eyebrow">Your History</p>
+          <h2 className="editorial-heading mt-1 text-3xl">Recently viewed</h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {recentlyViewedCompanions.map((c) => (
+              <CompanionCard
+                key={c.id}
+                companion={c}
+                isFavourite={favourites.includes(c.id)}
+                onToggleFavourite={onToggleFavourite}
+                onView={onViewCompanion}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Portrait Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Portrait of ${companion.name}`}
+        >
+          <button
+            type="button"
+            aria-label="Close portrait view"
+            onClick={() => setLightboxOpen(false)}
+            className="animate-fade-in fixed inset-0 bg-ink/80 backdrop-blur-sm"
+          />
+          <div className="animate-modal-in relative max-h-[90vh] max-w-2xl overflow-hidden rounded-3xl border border-white/15 bg-ink shadow-elevated">
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close zoom"
+              className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-ink hover:bg-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <img
+              src={companion.photo_url}
+              alt={`${companion.name} portrait`}
+              className="max-h-[85vh] w-auto object-contain"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

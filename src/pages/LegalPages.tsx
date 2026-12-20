@@ -9,28 +9,28 @@ interface LegalPageProps {
 
 export function TermsPage({ onNavigate }: LegalPageProps) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <button
         type="button"
         onClick={() => onNavigate('home')}
-        className="mb-6 flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-rose-600"
+        className="mb-6 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-secondary transition-colors hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" /> Back to home
       </button>
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2 text-rose-600">
-          <FileText className="h-5 w-5" />
-          <span className="text-xs font-bold uppercase tracking-wider">Legal Terms</span>
+      <div className="editorial-card p-6 sm:p-10">
+        <div className="flex items-center gap-2 text-brand">
+          <FileText className="h-4 w-4" />
+          <span className="editorial-eyebrow text-brand">Legal Terms</span>
         </div>
-        <h1 className="mt-2 text-3xl font-extrabold text-slate-900">Terms of Service</h1>
-        <p className="mt-2 text-xs text-slate-500">
+        <h1 className="editorial-heading mt-2 text-4xl sm:text-5xl">Terms of Service</h1>
+        <p className="mt-2 text-xs text-ink-muted">
           Effective December 2026 · Applicable across Chhattisgarh, India
         </p>
 
-        <div className="mt-6 space-y-5 text-sm leading-relaxed text-slate-700">
+        <div className="mt-8 space-y-6 text-sm leading-relaxed text-ink-secondary">
           <section>
-            <h2 className="font-bold text-slate-900">1. Strictly Platonic Social Companionship</h2>
-            <p className="mt-1">
+            <h2 className="font-semibold text-ink">1. Strictly Platonic Social Companionship</h2>
+            <p className="mt-1.5">
               DUOZA Chhattisgarh is a platonic social companionship marketplace. All bookings are
               limited to public social outings—such as cafés, restaurants, family functions,
               weddings, cultural festivals, shopping malls, and tourist sightseeing across Raipur,
@@ -40,24 +40,24 @@ export function TermsPage({ onNavigate }: LegalPageProps) {
             </p>
           </section>
           <section>
-            <h2 className="font-bold text-slate-900">2. 18+ Age Requirement</h2>
-            <p className="mt-1">
+            <h2 className="font-semibold text-ink">2. 18+ Age Requirement</h2>
+            <p className="mt-1.5">
               Both clients and companions must be at least 18 years of age. By registering, you
               confirm that you are legally an adult in India and have provided accurate identity
               information.
             </p>
           </section>
           <section>
-            <h2 className="font-bold text-slate-900">3. Public Venue &amp; Conduct Rules</h2>
-            <p className="mt-1">
+            <h2 className="font-semibold text-ink">3. Public Venue &amp; Conduct Rules</h2>
+            <p className="mt-1.5">
               Meetups must begin in well-lit public places. Neither party may pressure the other
               into private residences, alcohol/substance consumption, or boundary violations. Either
               party may end an outing immediately if safety boundaries are disrespected.
             </p>
           </section>
           <section>
-            <h2 className="font-bold text-slate-900">4. Payments, Cancellations &amp; Refunds</h2>
-            <p className="mt-1">
+            <h2 className="font-semibold text-ink">4. Payments, Cancellations &amp; Refunds</h2>
+            <p className="mt-1.5">
               Hourly rates are displayed transparently in INR (₹). Bookings cancelled prior to
               completion trigger automatic refund status for prepaid UPI/Card bookings.
             </p>
@@ -70,44 +70,44 @@ export function TermsPage({ onNavigate }: LegalPageProps) {
 
 export function PrivacyPage({ onNavigate }: LegalPageProps) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <button
         type="button"
         onClick={() => onNavigate('home')}
-        className="mb-6 flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-rose-600"
+        className="mb-6 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-secondary transition-colors hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" /> Back to home
       </button>
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2 text-rose-600">
-          <Lock className="h-5 w-5" />
-          <span className="text-xs font-bold uppercase tracking-wider">Privacy &amp; Data Protection</span>
+      <div className="editorial-card p-6 sm:p-10">
+        <div className="flex items-center gap-2 text-brand">
+          <Lock className="h-4 w-4" />
+          <span className="editorial-eyebrow text-brand">Privacy &amp; Data Protection</span>
         </div>
-        <h1 className="mt-2 text-3xl font-extrabold text-slate-900">Privacy Policy</h1>
-        <p className="mt-2 text-xs text-slate-500">
+        <h1 className="editorial-heading mt-2 text-4xl sm:text-5xl">Privacy Policy</h1>
+        <p className="mt-2 text-xs text-ink-muted">
           Compliant with India&apos;s Digital Personal Data Protection (DPDP) Principles
         </p>
 
-        <div className="mt-6 space-y-5 text-sm leading-relaxed text-slate-700">
+        <div className="mt-8 space-y-6 text-sm leading-relaxed text-ink-secondary">
           <section>
-            <h2 className="font-bold text-slate-900">1. Data We Collect</h2>
-            <p className="mt-1">
+            <h2 className="font-semibold text-ink">1. Data We Collect</h2>
+            <p className="mt-1.5">
               We collect your name, email address, booking preferences, and (for companions)
               government ID document type and last 4 digits solely for safety verification. Full
               Aadhaar or card numbers are never stored in plain text.
             </p>
           </section>
           <section>
-            <h2 className="font-bold text-slate-900">2. Security Controls</h2>
-            <p className="mt-1">
+            <h2 className="font-semibold text-ink">2. Security Controls</h2>
+            <p className="mt-1.5">
               Passwords are salted and hashed with Argon2id. Sessions use HttpOnly SameSite=Lax
               cookies backed by SHA-256 HMAC tokens. Optional TOTP 2FA and WebAuthn Passkeys are
               available for every user.
             </p>
           </section>
           <section>
-            <h2 className="font-bold text-slate-900">3. Chat &amp; Safety Reports</h2>
-            <p className="mt-1">
+            <h2 className="font-semibold text-ink">3. Chat &amp; Safety Reports</h2>
+            <p className="mt-1.5">
               In-app messages and safety reports are retained only to coordinate bookings, resolve
               disputes, and protect community safety. We never sell personal data to third parties.
             </p>
@@ -120,25 +120,25 @@ export function PrivacyPage({ onNavigate }: LegalPageProps) {
 
 export function SafetyPage({ onNavigate }: LegalPageProps) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <button
         type="button"
         onClick={() => onNavigate('home')}
-        className="mb-6 flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-rose-600"
+        className="mb-6 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-secondary transition-colors hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" /> Back to home
       </button>
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2 text-emerald-600">
-          <ShieldCheck className="h-5 w-5" />
-          <span className="text-xs font-bold uppercase tracking-wider">Trust &amp; Safety</span>
+      <div className="editorial-card p-6 sm:p-10">
+        <div className="flex items-center gap-2 text-emerald-700">
+          <ShieldCheck className="h-4 w-4" />
+          <span className="editorial-eyebrow text-emerald-700">Trust &amp; Safety</span>
         </div>
-        <h1 className="mt-2 text-3xl font-extrabold text-slate-900">
+        <h1 className="editorial-heading mt-2 text-4xl sm:text-5xl">
           Safety &amp; Platonic Companionship Policy
         </h1>
 
-        <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <p className="flex items-center gap-2 font-bold">
+        <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="flex items-center gap-2 font-semibold">
             <ShieldAlert className="h-4 w-4 text-amber-700" /> Zero-Tolerance Platonic Policy
           </p>
           <p className="mt-1 text-xs leading-relaxed">
@@ -147,42 +147,34 @@ export function SafetyPage({ onNavigate }: LegalPageProps) {
           </p>
         </div>
 
-        <ul className="mt-6 space-y-4 text-sm text-slate-700">
-          <li className="rounded-xl bg-slate-50 p-4">
-            <strong className="text-slate-900">1. Identity Verification:</strong> Companions
+        <ul className="mt-6 space-y-3.5 text-sm text-ink-secondary">
+          <li className="rounded-2xl border border-stoneLine bg-canvas p-4">
+            <strong className="text-ink">1. Identity Verification:</strong> Companions
             submit government ID verification (Aadhaar, PAN, or Driving License) reviewed by DUOZA
             administrators before receiving the &ldquo;ID Verified&rdquo; badge.
           </li>
-          <li className="rounded-xl bg-slate-50 p-4">
-            <strong className="text-slate-900">2. Public Venues First:</strong> Meet at cafés,
+          <li className="rounded-2xl border border-stoneLine bg-canvas p-4">
+            <strong className="text-ink">2. Public Venues First:</strong> Meet at cafés,
             malls (Magneto, Ambuja, Rama Magneto, Surya Treasure Island), Marine Drive, or family
             event venues. Share your live itinerary with a trusted friend or family member.
           </li>
-          <li className="rounded-xl bg-slate-50 p-4">
-            <strong className="text-slate-900">3. One-Click Report &amp; Block:</strong> Every
+          <li className="rounded-2xl border border-stoneLine bg-canvas p-4">
+            <strong className="text-ink">3. One-Click Report &amp; Block:</strong> Every
             companion profile includes Report and Block actions. Blocking immediately hides the
             profile and disables bookings and messages.
           </li>
-          <li className="rounded-xl bg-slate-50 p-4">
-            <strong className="text-slate-900">4. Emergency Helpline (India):</strong> In any
-            immediate physical danger, dial <strong>112</strong> (National Emergency),{' '}
-            <strong>1091</strong> (Women Helpline), or <strong>100</strong> (Police).
+          <li className="rounded-2xl border border-stoneLine bg-canvas p-4">
+            <strong className="text-ink">4. Emergency Helpline (India):</strong> In any
+            immediate physical danger, dial <strong className="text-ink">112</strong> (National Emergency),{' '}
+            <strong className="text-ink">1091</strong> (Women Helpline), or <strong className="text-ink">100</strong> (Police).
           </li>
         </ul>
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate('explore')}
-            className="rounded-full bg-rose-500 px-5 py-2.5 text-xs font-semibold text-white hover:bg-rose-600"
-          >
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button type="button" onClick={() => onNavigate('explore')} className="btn-primary">
             Browse verified companions
           </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('contact')}
-            className="rounded-full border border-slate-200 px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
+          <button type="button" onClick={() => onNavigate('contact')} className="btn-secondary">
             Contact Safety Team
           </button>
         </div>
@@ -235,37 +227,35 @@ export function ContactPage({ onNavigate }: LegalPageProps) {
     }
   };
 
-  const inputCls =
-    'w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100';
-
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <button
         type="button"
         onClick={() => onNavigate('home')}
-        className="mb-6 flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-rose-600"
+        className="mb-6 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-secondary transition-colors hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" /> Back to home
       </button>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="text-3xl font-extrabold text-slate-900">Contact Support &amp; Safety</h1>
-        <p className="mt-1 text-sm text-slate-600">
+      <div className="editorial-card p-6 sm:p-10">
+        <p className="editorial-eyebrow">Support &amp; Escalations</p>
+        <h1 className="editorial-heading mt-1 text-4xl sm:text-5xl">Contact Support</h1>
+        <p className="mt-2 text-sm text-ink-secondary">
           Questions about bookings, refunds, ID verification, or safety in Chhattisgarh? Reach our team.
         </p>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-xs text-slate-700">
-            <Mail className="h-5 w-5 text-rose-500" />
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="flex items-center gap-3 rounded-2xl border border-stoneLine bg-canvas p-4 text-xs text-ink-secondary">
+            <Mail className="h-5 w-5 text-brand" />
             <div>
-              <p className="font-bold text-slate-900">Email Support</p>
+              <p className="font-semibold text-ink">Email Support</p>
               <p>support@duoza.in · safety@duoza.in</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-xs text-slate-700">
-            <Phone className="h-5 w-5 text-rose-500" />
+          <div className="flex items-center gap-3 rounded-2xl border border-stoneLine bg-canvas p-4 text-xs text-ink-secondary">
+            <Phone className="h-5 w-5 text-brand" />
             <div>
-              <p className="font-bold text-slate-900">Chhattisgarh Operations</p>
+              <p className="font-semibold text-ink">Chhattisgarh Operations</p>
               <p>Pandri, Raipur · 9:00 AM – 9:00 PM IST</p>
             </div>
           </div>
@@ -273,13 +263,13 @@ export function ContactPage({ onNavigate }: LegalPageProps) {
 
         {sent ? (
           <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-            <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" />
-            <p className="mt-2 font-bold text-emerald-900">Message sent</p>
-            <p className="mt-1 text-sm text-emerald-700">{sent}</p>
+            <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-700" />
+            <p className="mt-2 font-semibold text-emerald-900">Message sent</p>
+            <p className="mt-1 text-sm text-emerald-800">{sent}</p>
             <button
               type="button"
               onClick={() => setSent(null)}
-              className="mt-4 rounded-full bg-emerald-600 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+              className="mt-4 rounded-full bg-emerald-700 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
             >
               Send another inquiry
             </button>
@@ -293,7 +283,7 @@ export function ContactPage({ onNavigate }: LegalPageProps) {
                 placeholder="Your name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className={inputCls}
+                className="input-editorial"
               />
               <input
                 type="email"
@@ -301,7 +291,7 @@ export function ContactPage({ onNavigate }: LegalPageProps) {
                 placeholder="Your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className={inputCls}
+                className="input-editorial"
               />
             </div>
             <div className="grid gap-3.5 sm:grid-cols-2">
@@ -309,7 +299,7 @@ export function ContactPage({ onNavigate }: LegalPageProps) {
                 aria-label="City"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className={inputCls}
+                className="input-editorial"
               >
                 {['Raipur', 'Bilaspur', 'Durg-Bhilai', 'Korba', 'Raigarh', 'Jagdalpur', 'Ambikapur', 'Other'].map(
                   (c) => (
@@ -325,7 +315,7 @@ export function ContactPage({ onNavigate }: LegalPageProps) {
                 placeholder="Subject (e.g. Booking help)"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className={inputCls}
+                className="input-editorial"
               />
             </div>
             <textarea
@@ -334,18 +324,14 @@ export function ContactPage({ onNavigate }: LegalPageProps) {
               placeholder="How can we help?"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className={inputCls}
+              className="input-editorial"
             />
             {error && (
-              <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600">
+              <p role="alert" className="rounded-xl bg-brand-soft px-3 py-2 text-xs font-medium text-brand">
                 {error}
               </p>
             )}
-            <button
-              type="submit"
-              disabled={busy}
-              className="rounded-full bg-rose-500 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-600 disabled:opacity-50"
-            >
+            <button type="submit" disabled={busy} className="btn-primary">
               {busy ? 'Sending…' : 'Send message'}
             </button>
           </form>
@@ -357,25 +343,17 @@ export function ContactPage({ onNavigate }: LegalPageProps) {
 
 export function NotFoundPage({ onNavigate }: LegalPageProps) {
   return (
-    <div className="mx-auto max-w-xl px-4 py-20 text-center sm:px-6">
-      <p className="text-sm font-bold uppercase tracking-widest text-rose-500">404 Error</p>
-      <h1 className="mt-2 text-4xl font-extrabold text-slate-900">Page not found</h1>
-      <p className="mt-3 text-sm text-slate-600">
+    <div className="mx-auto max-w-xl px-4 py-24 text-center sm:px-6">
+      <p className="editorial-eyebrow text-brand">404 Error</p>
+      <h1 className="editorial-heading mt-2 text-5xl">Page not found</h1>
+      <p className="mt-3 text-sm text-ink-secondary">
         The page you&apos;re looking for doesn&apos;t exist or has been moved.
       </p>
-      <div className="mt-6 flex justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => onNavigate('home')}
-          className="rounded-full bg-rose-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-rose-600"
-        >
+      <div className="mt-8 flex justify-center gap-3">
+        <button type="button" onClick={() => onNavigate('home')} className="btn-primary">
           Go to Home
         </button>
-        <button
-          type="button"
-          onClick={() => onNavigate('explore')}
-          className="rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-        >
+        <button type="button" onClick={() => onNavigate('explore')} className="btn-secondary">
           Explore Companions
         </button>
       </div>

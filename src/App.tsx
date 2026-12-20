@@ -13,6 +13,10 @@ import {
 } from '@/lib/api';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { SavedDrawer } from '@/components/SavedDrawer';
+import { QuickViewModal } from '@/components/QuickViewModal';
+import { ToastContainer, type ToastItem } from '@/components/ToastContainer';
+import { BackToTop } from '@/components/BackToTop';
 import { HomePage } from '@/pages/HomePage';
 import { ExplorePage } from '@/pages/ExplorePage';
 import { CompanionPage } from '@/pages/CompanionPage';
@@ -45,6 +49,7 @@ const NotFoundPage = lazy(() =>
 );
 
 const FAV_KEY = 'duoza-favourites';
+const RECENT_KEY = 'duoza-recently-viewed';
 
 const initialAuth: AuthState = {
   authenticated: false,
@@ -107,7 +112,7 @@ function toPath(page: Page, companionId?: string | null): string {
 }
 
 const PAGE_TITLES: Record<Page, string> = {
-  home: 'DUOZA Chhattisgarh — Rent a Boyfriend | Verified Platonic Companionship',
+  home: 'DUOZA Chhattisgarh — Verified Platonic Companionship',
   explore: 'Explore Companions in Raipur, Bilaspur, Bhilai & Korba — DUOZA',
   companion: 'Companion Profile & Booking — DUOZA Chhattisgarh',
   bookings: 'My Bookings — DUOZA Chhattisgarh',
@@ -127,7 +132,9 @@ export default function App() {
   const [page, setPage] = useState<Page>(initialRoute.page);
   const [returnPage, setReturnPage] = useState<Page>('home');
   const [exploreCity, setExploreCity] = useState<string>('all');
+  const [exploreQuery, setExploreQuery] = useState<string>('');
   const [companions, setCompanions] = useState<Companion[]>([]);
+  const [loadingCompanions, setLoadingCompanions] = useState(true);
   const [blockedIds, setBlockedIds] = useState<string[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -137,6 +144,10 @@ export default function App() {
   const [auth, setAuth] = useState<AuthState>(initialAuth);
   const [loadingBookings, setLoadingBookings] = useState(false);
   const [bookingsError, setBookingsError] = useState<string | null>(null);
+  const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
+  const [quickViewCompanion, setQuickViewCompanion] = useState<Companion | null>(null);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
   const [favourites, setFavourites] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]') as string[];
@@ -144,6 +155,38 @@ export default function App() {
       return [];
     }
   });
+
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as string[];
+    } catch {
+      return [];
+    }
+  });
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const pushToast = useCallback((message: string, tone: ToastItem['tone'] = 'default') => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3200);
+  }, []);
+
+  const recordRecentlyViewed = useCallback((id: string) => {
+    setRecentlyViewedIds((prev) => {
+      const next = [id, ...prev.filter((item) => item !== id)].slice(0, 6);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     document.title = PAGE_TITLES[page] ?? PAGE_TITLES.home;
@@ -206,9 +249,11 @@ export default function App() {
   }, [refreshBlocks, refreshNotifications]);
 
   const loadCompanions = useCallback(() => {
+    setLoadingCompanions(true);
     fetchCompanions()
       .then(setCompanions)
-      .catch(() => setCompanions([]));
+      .catch(() => setCompanions([]))
+      .finally(() => setLoadingCompanions(false));
   }, []);
 
   useEffect(() => {
@@ -257,13 +302,28 @@ export default function App() {
     loadBookings();
   }, [loadBookings]);
 
-  const toggleFavourite = useCallback((id: string) => {
-    setFavourites((prev) => {
-      const next = prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id];
-      localStorage.setItem(FAV_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, []);
+  const toggleFavourite = useCallback(
+    (id: string) => {
+      const target = companions.find((c) => c.id === id);
+      setFavourites((prev) => {
+        const removing = prev.includes(id);
+        const next = removing ? prev.filter((f) => f !== id) : [...prev, id];
+        try {
+          localStorage.setItem(FAV_KEY, JSON.stringify(next));
+        } catch {
+          // ignore storage quota errors
+        }
+        pushToast(
+          removing
+            ? `Removed ${target?.name ?? 'profile'} from saved`
+            : `Saved ${target?.name ?? 'profile'} to shortlist`,
+          removing ? 'info' : 'success'
+        );
+        return next;
+      });
+    },
+    [companions, pushToast]
+  );
 
   const visibleCompanions = useMemo(
     () => companions.filter((c) => !blockedIds.includes(c.id)),
@@ -272,15 +332,20 @@ export default function App() {
 
   const selected = companions.find((c) => c.id === selectedId) ?? null;
 
+  useEffect(() => {
+    if (page === 'companion' && selected) {
+      recordRecentlyViewed(selected.id);
+    }
+  }, [page, selected, recordRecentlyViewed]);
+
   const navigate = useCallback(
-    (p: Page, options?: { city?: string }) => {
+    (p: Page, options?: { city?: string; query?: string }) => {
       if (p === 'auth' && page !== 'auth') {
         setReturnPage(page);
       }
-      if (p === 'explore' && options?.city) {
-        setExploreCity(options.city);
-      } else if (p === 'explore' && !options?.city) {
-        setExploreCity('all');
+      if (p === 'explore') {
+        setExploreCity(options?.city ?? 'all');
+        setExploreQuery(options?.query ?? '');
       }
       if (p !== 'companion' && p !== 'auth') {
         setSelectedId(null);
@@ -306,16 +371,20 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
-  const viewCompanion = (id: string, openChat = false) => {
-    setSelectedId(id);
-    setOpenChatOnProfile(openChat);
-    setPage('companion');
-    const nextPath = toPath('companion', id);
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
-    }
-    window.scrollTo({ top: 0 });
-  };
+  const viewCompanion = useCallback(
+    (id: string, openChat = false) => {
+      setSelectedId(id);
+      setOpenChatOnProfile(openChat);
+      recordRecentlyViewed(id);
+      setPage('companion');
+      const nextPath = toPath('companion', id);
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({}, '', nextPath);
+      }
+      window.scrollTo({ top: 0 });
+    },
+    [recordRecentlyViewed]
+  );
 
   const handleLogout = async () => {
     await logout().catch(() => {});
@@ -327,6 +396,7 @@ export default function App() {
     setBlockedIds([]);
     setNotifications([]);
     setUnreadCount(0);
+    pushToast('Signed out safely', 'info');
     if (page === 'security' || page === 'admin' || page === 'companion-portal') {
       navigate('home');
     }
@@ -334,6 +404,7 @@ export default function App() {
 
   const handleAuthenticated = async (loggedInUser: AuthUser) => {
     await refreshAuth();
+    pushToast(`Welcome back, ${loggedInUser.name.trim().split(' ')[0]}`, 'success');
     if (loggedInUser.role === 'admin') {
       navigate('admin');
       return;
@@ -349,6 +420,7 @@ export default function App() {
     const updated = await cancelBooking(id);
     setBookings((prev) => prev.map((b) => (b.id === id ? updated : b)));
     void refreshNotifications(auth.authenticated);
+    pushToast('Booking cancelled', 'info');
   };
 
   const handleMarkNotificationRead = async (id: string) => {
@@ -364,56 +436,77 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       <Navbar
         page={page}
         user={auth.user}
         authenticated={auth.authenticated}
         notifications={notifications}
         unreadCount={unreadCount}
+        favouritesCount={favourites.filter((id) => visibleCompanions.some((c) => c.id === id)).length}
+        onOpenSaved={() => setSavedDrawerOpen(true)}
         onMarkNotificationRead={handleMarkNotificationRead}
         onMarkAllRead={handleMarkAllRead}
-        onNavigate={(p) => navigate(p)}
+        onNavigate={(p, opts) => navigate(p, opts)}
         onNavigatePath={navigateByPath}
         onLogout={handleLogout}
       />
-      <main className="flex-1">
+
+      <main id="main-content" className="flex-1">
         {page === 'home' && (
           <HomePage
             companions={visibleCompanions}
+            loadingCompanions={loadingCompanions}
             favourites={favourites}
             onToggleFavourite={toggleFavourite}
             onView={(id) => viewCompanion(id, false)}
-            onExplore={(c) => navigate('explore', { city: c })}
+            onQuickView={setQuickViewCompanion}
+            onExplore={(c, q) => navigate('explore', { city: c, query: q })}
             onNavigate={(p) => navigate(p)}
           />
         )}
         {page === 'explore' && (
           <ExplorePage
             companions={visibleCompanions}
+            loadingCompanions={loadingCompanions}
             favourites={favourites}
             initialCity={exploreCity}
+            initialQuery={exploreQuery}
             onToggleFavourite={toggleFavourite}
             onView={(id) => viewCompanion(id, false)}
+            onQuickView={setQuickViewCompanion}
           />
         )}
         {page === 'companion' &&
           (selected ? (
             <CompanionPage
               companion={selected}
+              allCompanions={visibleCompanions}
+              recentlyViewedIds={recentlyViewedIds}
+              favourites={favourites}
+              isFavourite={favourites.includes(selected.id)}
               user={auth.user}
               authenticated={auth.authenticated}
               bookings={bookings}
               initialOpenChat={openChatOnProfile}
+              onToggleFavourite={toggleFavourite}
+              onNotify={pushToast}
+              onViewCompanion={(id) => viewCompanion(id, false)}
               onRequireAuth={() => navigate('auth')}
               onBack={() => navigate('explore')}
               onBooked={() => {
                 loadBookings();
                 void refreshNotifications(auth.authenticated);
+                pushToast('Booking request submitted', 'success');
                 navigate('bookings');
               }}
               onBlocked={(cid) => {
                 setBlockedIds((prev) => [...prev, cid]);
+                pushToast('Companion blocked', 'info');
                 navigate('explore');
               }}
               onCompanionUpdated={loadCompanions}
@@ -422,12 +515,20 @@ export default function App() {
               }}
               onNavigate={(p) => navigate(p)}
             />
-          ) : companions.length > 0 ? (
-            <Suspense fallback={<div className="py-24 text-center text-sm text-slate-400">Loading…</div>}>
+          ) : loadingCompanions ? (
+            <div className="editorial-container py-24 text-center text-sm text-ink-muted">
+              Loading profile…
+            </div>
+          ) : (
+            <Suspense
+              fallback={
+                <div className="editorial-container py-24 text-center text-sm text-ink-muted">
+                  Loading…
+                </div>
+              }
+            >
               <NotFoundPage onNavigate={(p) => navigate(p)} />
             </Suspense>
-          ) : (
-            <div className="py-24 text-center text-sm text-slate-400">Loading profile…</div>
           ))}
         {page === 'bookings' && (
           <BookingsPage
@@ -454,7 +555,13 @@ export default function App() {
             onNavigate={(p) => navigate(p)}
           />
         )}
-        <Suspense fallback={<div className="py-20 text-center text-sm text-slate-400">Loading…</div>}>
+        <Suspense
+          fallback={
+            <div className="editorial-container py-20 text-center text-sm text-ink-muted">
+              Loading…
+            </div>
+          }
+        >
           {page === 'security' &&
             (auth.authenticated && auth.user ? (
               <SecurityPage
@@ -528,7 +635,29 @@ export default function App() {
           {page === 'not-found' && <NotFoundPage onNavigate={(p) => navigate(p)} />}
         </Suspense>
       </main>
-      <Footer onNavigate={(p) => navigate(p)} />
+
+      <Footer onNavigate={(p, opts) => navigate(p, opts)} />
+
+      <SavedDrawer
+        open={savedDrawerOpen}
+        companions={visibleCompanions}
+        favourites={favourites}
+        onClose={() => setSavedDrawerOpen(false)}
+        onToggleFavourite={toggleFavourite}
+        onView={(id) => viewCompanion(id, false)}
+        onExplore={() => navigate('explore')}
+      />
+
+      <QuickViewModal
+        companion={quickViewCompanion}
+        isFavourite={quickViewCompanion ? favourites.includes(quickViewCompanion.id) : false}
+        onClose={() => setQuickViewCompanion(null)}
+        onToggleFavourite={toggleFavourite}
+        onViewProfile={(id) => viewCompanion(id, false)}
+      />
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      <BackToTop />
     </div>
   );
 }

@@ -267,61 +267,61 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
 
   const companionById = new Map(companions.map((c) => [c.id, c]));
   const inputCls =
-    'w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-800 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100';
+    'w-full rounded-xl border border-stoneLine bg-canvas px-3.5 py-2 text-sm text-ink-soft focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink/10';
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
             <Shield className="h-3.5 w-3.5" /> DUOZA Admin Console
           </span>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-2 editorial-heading text-4xl">
             Platform operations
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-ink-secondary">
             Signed in as {currentUser.email} · Manage bookings, payments, verification, moderation, and safety reports.
           </p>
         </div>
       </div>
 
       {error && (
-        <div role="alert" className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div role="alert" className="mt-6 rounded-xl border border-brand-border bg-brand-soft px-4 py-3 text-sm text-brand">
           {error}
         </div>
       )}
 
       {overview && (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="editorial-card p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
               <span>Total users</span>
-              <Users className="h-4 w-4 text-rose-500" />
+              <Users className="h-4 w-4 text-brand" />
             </div>
-            <p className="mt-2 text-2xl font-extrabold text-slate-900">{overview.totalUsers}</p>
+            <p className="mt-2 text-2xl font-extrabold text-ink">{overview.totalUsers}</p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="editorial-card p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
               <span>Companions</span>
-              <Sparkles className="h-4 w-4 text-rose-500" />
+              <Sparkles className="h-4 w-4 text-brand" />
             </div>
-            <p className="mt-2 text-2xl font-extrabold text-slate-900">{overview.totalCompanions}</p>
+            <p className="mt-2 text-2xl font-extrabold text-ink">{overview.totalCompanions}</p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="editorial-card p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
               <span>Bookings ({overview.pendingBookings} pending)</span>
-              <Calendar className="h-4 w-4 text-rose-500" />
+              <Calendar className="h-4 w-4 text-brand" />
             </div>
-            <p className="mt-2 text-2xl font-extrabold text-slate-900">{overview.totalBookings}</p>
+            <p className="mt-2 text-2xl font-extrabold text-ink">{overview.totalBookings}</p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="editorial-card p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
               <span>Confirmed / Paid INR</span>
               <IndianRupee className="h-4 w-4 text-emerald-600" />
             </div>
-            <p className="mt-2 text-2xl font-extrabold text-slate-900">
+            <p className="mt-2 text-2xl font-extrabold text-ink">
               ₹{overview.revenue}
-              <span className="ml-2 text-xs font-medium text-slate-500">
+              <span className="ml-2 text-xs font-medium text-ink-muted">
                 (₹{overview.totalCollected} collected)
               </span>
             </p>
@@ -346,8 +346,8 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
             onClick={() => setTab(t.id)}
             className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
               tab === t.id
-                ? 'bg-rose-500 text-white shadow-sm'
-                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'bg-brand text-white shadow-sm'
+                : 'border border-stoneLine bg-white text-ink-secondary hover:bg-canvas'
             }`}
           >
             {t.label}
@@ -360,9 +360,9 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
       ) : (
         <div className="mt-6">
           {tab === 'bookings' && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="editorial-card p-6">
               {bookings.length === 0 ? (
-                <p className="py-10 text-center text-sm text-slate-500">No bookings placed yet.</p>
+                <p className="py-10 text-center text-sm text-ink-muted">No bookings placed yet.</p>
               ) : (
                 <div className="space-y-3">
                   {bookings.map((b) => {
@@ -370,15 +370,15 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                     return (
                       <div
                         key={b.id}
-                        className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
+                        className="flex flex-col justify-between gap-3 rounded-xl border border-stoneLine bg-canvas/70 p-4 sm:flex-row sm:items-center"
                       >
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-bold text-slate-900">
+                            <span className="font-bold text-ink">
                               {comp?.name ?? 'Companion'}
                             </span>
-                            <span className="text-xs text-slate-400">·</span>
-                            <span className="text-xs font-medium text-slate-600">
+                            <span className="text-xs text-ink-muted">·</span>
+                            <span className="text-xs font-medium text-ink-secondary">
                               {b.customer_name} ({b.customer_email})
                             </span>
                             <span
@@ -387,7 +387,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                               {b.status}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs text-ink-muted">
                             {b.date} at {b.start_time} · {b.hours} hrs · {b.activity} · ₹{b.total_price} ({b.payment_method.toUpperCase()} / {b.payment_status})
                           </p>
                         </div>
@@ -398,7 +398,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                           onChange={(e) =>
                             handleBookingStatus(b.id, e.target.value as Booking['status'])
                           }
-                          className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+                          className="rounded-xl border border-stoneLine bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft"
                         >
                           <option value="pending">Pending</option>
                           <option value="confirmed">Confirmed</option>
@@ -414,11 +414,11 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
           )}
 
           {tab === 'transactions' && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="editorial-card p-6">
               {transactions.length === 0 ? (
                 <div className="py-10 text-center">
                   <Receipt className="mx-auto h-8 w-8 text-slate-300" />
-                  <p className="mt-2 text-sm text-slate-500">No transactions recorded yet.</p>
+                  <p className="mt-2 text-sm text-ink-muted">No transactions recorded yet.</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -427,23 +427,23 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                     return (
                       <div
                         key={tx.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stoneLine bg-canvas/70 p-4 text-xs"
                       >
                         <div>
-                          <p className="text-sm font-bold text-slate-900">
+                          <p className="text-sm font-bold text-ink">
                             {comp?.name ?? tx.companion_id} · {tx.method.toUpperCase()}
                           </p>
-                          <p className="mt-0.5 text-slate-500">
+                          <p className="mt-0.5 text-ink-muted">
                             Ref: <span className="font-mono">{tx.reference}</span> ·{' '}
                             {new Date(tx.created_at).toLocaleString()}
                           </p>
                           {tx.failure_reason && (
-                            <p className="mt-0.5 text-rose-600">{tx.failure_reason}</p>
+                            <p className="mt-0.5 text-brand">{tx.failure_reason}</p>
                           )}
                         </div>
                         <div className="text-right">
-                          <p className="text-base font-extrabold text-slate-900">₹{tx.amount}</p>
-                          <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold capitalize text-slate-700 ring-1 ring-slate-200">
+                          <p className="text-base font-extrabold text-ink">₹{tx.amount}</p>
+                          <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold capitalize text-ink-soft ring-1 ring-slate-200">
                             {tx.status}
                           </span>
                         </div>
@@ -461,7 +461,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                 <button
                   type="button"
                   onClick={() => setShowAddForm((s) => !s)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-600"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-hover"
                 >
                   <Plus className="h-4 w-4" />
                   {showAddForm ? 'Close form' : 'Add companion'}
@@ -471,9 +471,9 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
               {showAddForm && (
                 <form
                   onSubmit={handleCreateCompanion}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                  className="editorial-card p-6"
                 >
-                  <h2 className="text-base font-bold text-slate-900">New companion profile</h2>
+                  <h2 className="text-base font-bold text-ink">New companion profile</h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <input
                       type="text"
@@ -522,7 +522,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                         onChange={(e) => setNewPhoto(e.target.value)}
                         className={inputCls}
                       />
-                      <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                      <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-stoneLine bg-canvas px-3 text-xs font-semibold text-ink-soft hover:bg-linen">
                         <Upload className="h-3.5 w-3.5" />
                         <input
                           type="file"
@@ -560,7 +560,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                   <button
                     type="submit"
                     disabled={busyId === 'create-companion'}
-                    className="mt-3 rounded-full bg-rose-500 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-600 disabled:opacity-50"
+                    className="mt-3 rounded-full bg-brand px-5 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                   >
                     {busyId === 'create-companion' ? 'Creating…' : 'Create companion'}
                   </button>
@@ -573,8 +573,8 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                     key={c.id}
                     className={`flex flex-col justify-between gap-3 rounded-2xl border p-4 shadow-sm ${
                       c.is_suspended
-                        ? 'border-rose-200 bg-rose-50/40'
-                        : 'border-slate-200 bg-white'
+                        ? 'border-brand-border bg-brand-soft/40'
+                        : 'border-stoneLine bg-white'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -585,13 +585,13 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                           className="h-14 w-14 shrink-0 rounded-xl object-cover object-top"
                         />
                         <div className="min-w-0">
-                          <p className="truncate font-bold text-slate-900">
+                          <p className="truncate font-bold text-ink">
                             {c.name}, {c.age}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-ink-muted">
                             {c.city} · ₹{c.hourly_rate}/hr
                           </p>
-                          <p className="mt-1 line-clamp-2 text-xs text-slate-400">{c.bio}</p>
+                          <p className="mt-1 line-clamp-2 text-xs text-ink-muted">{c.bio}</p>
                         </div>
                       </div>
                       <button
@@ -599,13 +599,13 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                         aria-label={`Delete ${c.name}`}
                         disabled={busyId === c.id}
                         onClick={() => handleDeleteCompanion(c.id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                        className="rounded-lg p-1.5 text-ink-muted hover:bg-brand-soft hover:text-brand disabled:opacity-50"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs">
-                      <span className="inline-flex items-center gap-1 font-medium text-slate-600">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stoneLine/70 pt-2.5 text-xs">
+                      <span className="inline-flex items-center gap-1 font-medium text-ink-secondary">
                         <BadgeCheck
                           className={`h-3.5 w-3.5 ${
                             c.verification_status === 'verified'
@@ -623,7 +623,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                           className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
                             c.is_suspended
                               ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                              : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
+                              : 'bg-brand-soft text-brand hover:bg-rose-100'
                           }`}
                         >
                           {c.is_suspended ? 'Restore' : 'Suspend'}
@@ -635,7 +635,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                           onChange={(e) =>
                             handleVerificationChange(c.id, e.target.value as VerificationStatus)
                           }
-                          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700"
+                          className="rounded-lg border border-stoneLine bg-canvas px-2 py-1 text-xs font-semibold text-ink-soft"
                         >
                           <option value="verified">Verified</option>
                           <option value="pending">Pending</option>
@@ -651,17 +651,17 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
           )}
 
           {tab === 'users' && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="editorial-card p-6">
               <div className="space-y-3">
                 {users.map((u) => (
                   <div
                     key={u.id}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-stoneLine bg-canvas/70 p-4 sm:flex-row sm:items-center"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="font-bold text-slate-900">{u.name}</p>
-                        <span className="rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-slate-700">
+                        <p className="font-bold text-ink">{u.name}</p>
+                        <span className="rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-ink-soft">
                           {u.role}
                         </span>
                         {u.twoFactorEnabled && (
@@ -670,7 +670,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500">{u.email}</p>
+                      <p className="text-xs text-ink-muted">{u.email}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <select
@@ -686,7 +686,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                               : null
                           )
                         }
-                        className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                        className="rounded-xl border border-stoneLine bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft disabled:opacity-50"
                       >
                         <option value="user">Customer</option>
                         <option value="companion">Companion</option>
@@ -701,7 +701,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                           onChange={(e) =>
                             handleRoleChange(u, 'companion', e.target.value || null)
                           }
-                          className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700"
+                          className="rounded-xl border border-stoneLine bg-white px-3 py-1.5 text-xs text-ink-soft"
                         >
                           <option value="">No companion linked</option>
                           {companions.map((c) => (
@@ -719,11 +719,11 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
           )}
 
           {tab === 'reports' && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="editorial-card p-6">
               {reports.length === 0 ? (
                 <div className="py-10 text-center">
                   <Flag className="mx-auto h-8 w-8 text-slate-300" />
-                  <p className="mt-2 text-sm text-slate-500">No safety reports filed.</p>
+                  <p className="mt-2 text-sm text-ink-muted">No safety reports filed.</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -732,28 +732,28 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                     return (
                       <div
                         key={r.id}
-                        className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
+                        className="flex flex-col justify-between gap-3 rounded-xl border border-stoneLine bg-canvas/70 p-4 sm:flex-row sm:items-center"
                       >
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-bold text-slate-900">
+                            <span className="font-bold text-ink">
                               {comp?.name ?? r.companion_id}
                             </span>
-                            <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+                            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
                               {r.reason}
                             </span>
-                            <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-700">
+                            <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold uppercase text-ink-soft">
                               {r.status}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-slate-600">{r.details}</p>
+                          <p className="mt-1 text-xs text-ink-secondary">{r.details}</p>
                         </div>
                         <select
                           aria-label={`Status for report ${r.id}`}
                           disabled={busyId === r.id}
                           value={r.status}
                           onChange={(e) => handleReportStatus(r.id, e.target.value as ReportStatus)}
-                          className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+                          className="rounded-xl border border-stoneLine bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft"
                         >
                           <option value="open">Open</option>
                           <option value="reviewing">Reviewing</option>
@@ -769,23 +769,23 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
           )}
 
           {tab === 'contacts' && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="editorial-card p-6">
               {contacts.length === 0 ? (
                 <div className="py-10 text-center">
                   <Mail className="mx-auto h-8 w-8 text-slate-300" />
-                  <p className="mt-2 text-sm text-slate-500">No support inquiries yet.</p>
+                  <p className="mt-2 text-sm text-ink-muted">No support inquiries yet.</p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {contacts.map((c) => (
                     <div
                       key={c.id}
-                      className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-3 rounded-xl border border-stoneLine bg-canvas/70 p-4 sm:flex-row sm:items-center"
                     >
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-slate-900">{c.subject}</span>
-                          <span className="text-xs text-slate-500">
+                          <span className="font-bold text-ink">{c.subject}</span>
+                          <span className="text-xs text-ink-muted">
                             from {c.name} ({c.email}) {c.city ? `· ${c.city}` : ''}
                           </span>
                           <span
@@ -798,7 +798,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                             {c.status}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-slate-600">{c.message}</p>
+                        <p className="mt-1 text-xs text-ink-secondary">{c.message}</p>
                       </div>
                       <button
                         type="button"
@@ -806,7 +806,7 @@ export function AdminPage({ currentUser, onCompanionsChanged }: AdminPageProps) 
                         onClick={() =>
                           handleContactStatus(c.id, c.status === 'open' ? 'resolved' : 'open')
                         }
-                        className="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="shrink-0 rounded-full border border-stoneLine bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-soft hover:bg-canvas"
                       >
                         {c.status === 'open' ? 'Mark resolved' : 'Reopen'}
                       </button>
